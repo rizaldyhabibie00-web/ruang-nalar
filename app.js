@@ -81,7 +81,13 @@ function isCorrect(v, a) {
   if (!v.numeric) return a === v.key;
   return Math.abs(parseNumber(a) - Number(v.opts[v.key])) < 1e-9;
 }
-function answerText(v, a) { return a == null ? 'Kosong' : v.numeric ? String(a) : v.opts[a]; }
+const TF = { B: 'Benar', S: 'Salah', '-': 'belum dipilih' };
+/** Jawaban benar/salah disimpan sebagai teks per pernyataan, misalnya "BSB". Tanda "-" berarti belum dipilih. */
+const tfText = a => String(a).split('').map((x, i) => (i + 1) + ' ' + (TF[x] || x)).join(', ');
+const filled = (id, a) => a != null && !(BANK[id].tf && String(a).includes('-'));
+function answerText(v, a) { return a == null ? 'Kosong' : v.tf ? tfText(a) : v.numeric ? String(a) : v.opts[a]; }
+const keyText = v => v.tf ? tfText(v.key) : v.opts[v.key];
+const stimulus = v => (v.passage ? '<div class="pass"' + (v.sub === 'LBE' ? ' lang="en"' : '') + '>' + esc(v.passage) + '</div>' : '') + figure(v.fig);
 const scoreOf = h => h.list.filter(id => isCorrect(BANK[id], h.ans[id])).length;
 /** Petunjuk kedua dan ketiga dihitung sebagai bantuan besar. */
 const assisted = (h, id) => (h.hints?.[id] || 0) >= 2;
@@ -107,7 +113,7 @@ function streakOf(list = []) {
 /* ---------- Beranda ---------- */
 function home() {
   const goal = target(day()), count = done(), s = db.session, left = EXAM_DAY - today();
-  const active = s?.mode === 'Harian' ? Object.keys(s.ans).length : 0, next = nextLesson(), cards = cardStats();
+  const active = s?.mode === 'Harian' ? Object.entries(s.ans).filter(([id, a]) => filled(id, a)).length : 0, next = nextLesson(), cards = cardStats();
   app.innerHTML = '<section class="hero"><div><span class="eyebrow">Latihan mandiri · UTBK 2027</span><h1>Ruang latihanmu.</h1><p>Target hari ' + day() + ' adalah <strong>' + goal + ' soal</strong> dari tujuh subtes.</p>'
     + (left > 0 ? '<p>' + left + ' hari menuju UTBK, 20–29 April 2027.</p>' : '')
     + button(s ? 'Lanjutkan sesi' : count >= goal ? 'Lihat hasil hari ini' : 'Mulai latihan harian', s ? 'resume()' : count >= goal ? "location.hash='riwayat'" : "start('Harian')", 'primary')
@@ -124,10 +130,11 @@ function home() {
 function setFull(on) { db.settings.full = on; save(); home(); }
 
 /* ---------- Bank soal ---------- */
-const filter = { level: '', status: '', n: 10 };
+const filter = { level: '', status: '', format: '', n: 10 };
+const FORMATS = { '': ['Semua bentuk', () => true], mc: ['Pilihan ganda', v => !v.numeric && !v.tf], tf: ['Benar atau salah', v => v.tf], num: ['Isian angka', v => v.numeric], chart: ['Grafik dan tabel', v => ['bar', 'line', 'pie', 'table'].includes(v.fig?.t)], image: ['Gambar', v => ['draw', 'plane'].includes(v.fig?.t)] };
 const STATUSES = { '': 'Semua soal', new: 'Belum pernah dikerjakan', miss: 'Pernah keliru', mark: 'Ditandai' };
 function filtered(pool) {
-  return pool.filter(i => (!filter.level || levelOf(i) === Number(filter.level))
+  return pool.filter(i => FORMATS[filter.format][1](BANK[i]) && (!filter.level || levelOf(i) === Number(filter.level))
     && (filter.status !== 'new' || !db.seen[i]) && (filter.status !== 'miss' || db.miss[i]) && (filter.status !== 'mark' || db.marks[i]));
 }
 const select = (id, label, key, options) => '<label>' + label + '<select id="' + id + '" onchange="filter.' + key + '=this.value;countPools()">' + options.map(([v, t]) => '<option value="' + v + '"' + (String(filter[key]) === String(v) ? ' selected' : '') + '>' + t + '</option>').join('') + '</select></label>';
@@ -145,7 +152,7 @@ function countPools() {
 function bank() {
   const { levels } = journey();
   app.innerHTML = '<h1>Bank soal</h1><p class="mut">Semua soal saat ini adalah latihan orisinal yang dibuat dengan AI, bukan soal resmi UTBK. Beberapa konsep hitungan memiliki variasi angka.</p>'
-    + '<div class="filters">' + select('f-level', 'Tingkat', 'level', [['', adaptive() ? 'Sesuai tingkatmu' : 'Semua tingkat'], ...Object.entries(LEVELS)]) + select('f-status', 'Status', 'status', Object.entries(STATUSES)) + select('f-n', 'Jumlah soal', 'n', [[10, '10'], [20, '20'], [30, '30']]) + '</div>'
+    + '<div class="filters">' + select('f-level', 'Tingkat', 'level', [['', adaptive() ? 'Sesuai tingkatmu' : 'Semua tingkat'], ...Object.entries(LEVELS)]) + select('f-format', 'Bentuk soal', 'format', Object.entries(FORMATS).map(([k, f]) => [k, f[0]])) + select('f-status', 'Status', 'status', Object.entries(STATUSES)) + select('f-n', 'Jumlah soal', 'n', [[10, '10'], [20, '20'], [30, '30']]) + '</div>'
     + '<p class="mut small">Tingkat adalah perkiraan per konsep, bukan data statistik ujian. ' + (adaptive() ? 'Tanpa saringan tingkat, soal menyesuaikan tingkatmu di tiap subtes.' : 'Penyesuaian tingkat sedang dimatikan.') + ' <a href="#progres">Lihat tingkat latihan</a></p><div class="rows">'
     + Object.keys(names).map(k => '<div class="row"><div><span class="tag">' + k + '</span> <b>' + names[k] + '</b> <span class="mut small lv">Tingkatmu: ' + LEVELS[levels[k].level] + '</span><p class="mut" id="count-' + k + '"></p><select aria-label="Pilih konsep ' + names[k] + '" id="topic-' + k + '" onchange="countPools()"><option value="">Semua konsep</option>' + [...new Set(BANK.filter(v => v.sub === k).map(v => v.concept))].sort().map(c => '<option>' + esc(c) + '</option>').join('') + '</select></div>' + button('Latih', "start('Subtes','" + k + "')", '', 'id="go-' + k + '" aria-label="Latih ' + names[k] + '"') + '</div>').join('')
     + '</div><div class="section"><a href="https://docs.google.com/document/d/1Y50bhqktxfG3Eun02dueJMGh9K9jquHsV8anqYvoNvM/edit" target="_blank" rel="noopener">Buka koleksi latihan tambahan dan jadwal 30 hari</a></div>';
@@ -154,9 +161,9 @@ function bank() {
 
 /* ---------- Simulasi ---------- */
 function simulation() {
-  app.innerHTML = '<h1>Simulasi UTBK</h1><p class="mut">160 soal · Pilihan ganda dan isian angka · 195 menit · 7 subtes</p><div class="box"><p>Kerjakan seluruh bagian secara berurutan. Kamu bisa berpindah nomor dan menandai soal ragu-ragu dalam bagian yang sedang aktif. Saat waktu habis, simulasi beralih otomatis. Waktu tetap berjalan saat tab ditutup.</p><div class="rows">'
+  app.innerHTML = '<h1>Simulasi UTBK</h1><p class="mut">160 soal · Pilihan ganda, benar atau salah, dan isian angka · 195 menit · 7 subtes</p><div class="box"><p>Kerjakan seluruh bagian secara berurutan. Kamu bisa berpindah nomor dan menandai soal ragu-ragu dalam bagian yang sedang aktif. Saat waktu habis, simulasi beralih otomatis. Waktu tetap berjalan saat tab ditutup.</p><div class="rows">'
     + sections.map(([k, n, m, p]) => '<div class="row"><b>' + names[k] + (p ? ' · ' + p : '') + '</b><span>' + n + ' soal · ' + String(m).replace('.', ',') + ' menit</span></div>').join('')
-    + '</div><div class="actions">' + button('Mulai simulasi penuh', "start('Simulasi')", 'primary') + '</div></div><p class="mut">Pembahasan dibuka setelah seluruh sesi selesai. Nilai ditampilkan sebagai jumlah benar, bukan skor UTBK. Pembagian menit per bagian memakai susunan 2026 karena rincian 2027 per subtes belum ditemukan di laman resmi. <a href="https://snpmb.id/utbk-snbt/informasi-umum" target="_blank" rel="noopener">Informasi UTBK-SNBT di SNPMB</a></p>';
+    + '</div><div class="actions">' + button('Mulai simulasi penuh', "start('Simulasi')", 'primary') + '</div></div><p class="mut">Pembahasan dibuka setelah seluruh sesi selesai. Nilai ditampilkan sebagai jumlah benar, bukan skor UTBK. Soal benar atau salah dihitung benar bila ketiga pernyataannya tepat. Pembagian menit per bagian memakai susunan 2026 karena rincian 2027 per subtes belum ditemukan di laman resmi. <a href="https://snpmb.id/utbk-snbt/informasi-umum" target="_blank" rel="noopener">Informasi UTBK-SNBT di SNPMB</a></p>';
 }
 
 /* ---------- Sesi latihan ---------- */
@@ -212,7 +219,7 @@ const locked = s => { if (s.deadline && Date.now() >= s.deadline) { tick(); retu
 function hintBox(s, id) {
   const used = s.hints?.[id] || 0, steps = hintsFor(id).steps, item = BANK[id];
   if (s.mode === 'Simulasi') return '';
-  const text = n => steps[n] || (item.numeric ? 'Tulis langkahmu, lalu periksa satuan dan pembulatan yang diminta.' : 'Dua pilihan yang salah sudah disingkirkan.');
+  const text = n => steps[n] || (item.numeric || item.tf ? 'Tulis langkahmu, lalu periksa satuan dan pembulatan yang diminta.' : 'Dua pilihan yang salah sudah disingkirkan.');
   return '<div class="hints">' + Array.from({ length: used }, (_, n) => '<p><b>Petunjuk ' + (n + 1) + '.</b> ' + esc(text(n)) + '</p>').join('')
     + (used < 3 && !s.checked?.[id] ? button(used ? 'Petunjuk berikutnya (' + (used + 1) + '/3)' : 'Beri petunjuk', 'hint()', '', 'id="hint"') : '')
     + (used >= 2 ? '<p class="mut small">Soal ini dicatat sebagai latihan dengan bantuan.</p>' : '') + '</div>';
@@ -222,7 +229,11 @@ function exam(focus) {
   const s = db.session;
   if (!s) { location.hash = 'riwayat'; return; }
   const g = s.groups[s.g], id = current(), item = BANK[id], a = s.ans[id], sim = s.mode === 'Simulasi', checked = !sim && !!s.checked?.[id], last = s.g === s.groups.length - 1, right = isCorrect(item, a);
-  const cut = !sim && s.hints?.[id] === 3 && !hintsFor(id).steps[2] && !item.numeric ? eliminated(id) : [];
+  const cut = !sim && s.hints?.[id] === 3 && !hintsFor(id).steps[2] && !item.numeric && !item.tf ? eliminated(id) : [];
+  const statement = (text, j) => '<li><p id="st-' + j + '"' + (item.sub === 'LBE' ? ' lang="en"' : '') + '>' + esc(text) + '</p><div class="pair" role="group" aria-labelledby="st-' + j + '">' + ['B', 'S'].map(x => {
+    const mine = a?.[j] === x, key = checked && item.key[j] === x;
+    return '<button type="button" id="tf-' + j + '-' + x + '" class="' + (key ? 'right' : checked && mine ? 'wrong' : checked ? 'off' : mine ? 'selected' : '') + '" aria-pressed="' + mine + '" ' + (checked ? 'disabled' : '') + ' onclick="answerTf(' + j + ",'" + x + "')\">" + (key ? '✓ ' : checked && mine ? '× ' : '') + TF[x] + '</button>';
+  }).join('') + '</div></li>';
   const choice = (v, j) => {
     const state = checked && j === item.key ? 'right' : checked && a === j ? 'wrong' : a === j ? 'selected' : cut.includes(j) ? 'cut' : '';
     const note = checked && j === item.key ? 'Jawaban benar' : checked && a === j ? 'Jawabanmu' : cut.includes(j) && !checked ? 'Disingkirkan' : '';
@@ -230,21 +241,21 @@ function exam(focus) {
   };
   app.innerHTML = '<div class="exhead"><div><span class="eyebrow">' + esc(s.mode) + '</span><h2>' + esc(g.label) + '</h2></div>' + (s.deadline ? '<span class="clock" id="time"></span>' : '<span class="tag">Tanpa timer</span>') + '</div>'
     + '<div class="exam"><div class="box"><div class="split"><span class="tag">' + item.sub + ' · Soal ' + (s.pos + 1) + ' / ' + g.list.length + '</span>' + (sim ? '' : '<span class="mut small">' + LEVELS[levelOf(id)] + ' · ' + sourceOf(item) + '</span>') + '</div>'
-    + (item.passage ? '<div class="pass"' + (item.sub === 'LBE' ? ' lang="en"' : '') + '>' + esc(item.passage) + '</div>' : '')
+    + stimulus(item)
     + '<h3 class="q" id="soal" tabindex="-1">' + esc(item.q) + '</h3>'
-    + (item.numeric ? '<label>Jawaban angka<input id="angka" inputmode="text" autocomplete="off" value="' + esc(a ?? '') + '" ' + (checked ? 'disabled' : '') + ' oninput="numberAnswer(this.value)" placeholder="Masukkan angka"></label>' : item.opts.map(choice).join(''))
-    + (checked ? '<div class="verdict ' + (right ? 'ok' : 'no') + '" id="verdict" tabindex="-1"><b>' + (right ? 'Benar.' : 'Belum tepat. Kunci: ' + esc(item.opts[item.key])) + '</b><p>' + esc(item.why) + '</p></div>' : '')
+    + (item.numeric ? '<label>Jawaban angka<input id="angka" inputmode="text" autocomplete="off" value="' + esc(a ?? '') + '" ' + (checked ? 'disabled' : '') + ' oninput="numberAnswer(this.value)" placeholder="Masukkan angka"></label>' : item.tf ? '<ol class="tf">' + item.tf.map(statement).join('') + '</ol>' : item.opts.map(choice).join(''))
+    + (checked ? '<div class="verdict ' + (right ? 'ok' : 'no') + '" id="verdict" tabindex="-1"><b>' + (right ? 'Benar.' : 'Belum tepat. Kunci: ' + esc(keyText(item))) + '</b><p>' + esc(item.why) + '</p></div>' : '')
     + hintBox(s, id)
     + '<div class="actions">' + (s.pos ? button('Sebelumnya', 'move(-1)') : '')
-    + (sim || checked ? '' : button('Periksa jawaban', 'check()', '', 'id="check" ' + (a == null ? 'disabled' : '')))
+    + (sim || checked ? '' : button('Periksa jawaban', 'check()', '', 'id="check" ' + (filled(id, a) ? '' : 'disabled')))
     + button(s.flags[id] ? 'Ditandai ragu-ragu' : 'Ragu-ragu', 'flag()', '', 'id="flag" aria-pressed="' + !!s.flags[id] + '"')
     + markButton(id)
     + (s.pos + 1 < g.list.length ? button('Berikutnya', 'move(1)', 'primary') : button(last ? 'Selesaikan sesi' : 'Akhiri bagian', 'advance()', 'primary')) + '</div></div>'
     + '<aside class="box"><h3>Navigasi soal</h3><p class="legend">' + (sim ? 'Hijau terjawab · Kuning ragu-ragu' : 'Hijau terjawab · Kuning ragu-ragu · ✓ benar · × keliru') + '</p><div class="grid">'
     + g.list.map((x, j) => {
       const seen = !sim && s.checked?.[x], ok = seen && isCorrect(BANK[x], s.ans[x]);
-      const state = (s.ans[x] != null ? 'terjawab' : 'kosong') + (s.flags[x] ? ', ragu-ragu' : '') + (seen ? ok ? ', benar' : ', keliru' : '');
-      return button((j + 1) + (seen ? '<sup>' + (ok ? '✓' : '×') + '</sup>' : ''), 'jump(' + j + ')', (s.ans[x] != null ? 'answered ' : '') + (s.flags[x] ? 'marked ' : '') + (s.pos === j ? 'here' : ''), 'aria-label="Soal ' + (j + 1) + ', ' + state + '"' + (s.pos === j ? ' aria-current="true"' : ''));
+      const full = filled(x, s.ans[x]), state = (full ? 'terjawab' : s.ans[x] != null ? 'belum lengkap' : 'kosong') + (s.flags[x] ? ', ragu-ragu' : '') + (seen ? ok ? ', benar' : ', keliru' : '');
+      return button((j + 1) + (seen ? '<sup>' + (ok ? '✓' : '×') + '</sup>' : ''), 'jump(' + j + ')', (full ? 'answered ' : '') + (s.flags[x] ? 'marked ' : '') + (s.pos === j ? 'here' : ''), 'aria-label="Soal ' + (j + 1) + ', ' + state + '"' + (s.pos === j ? ' aria-current="true"' : ''));
     }).join('')
     + '</div><div class="actions">' + button(last ? 'Selesaikan sesi' : 'Akhiri bagian', 'advance()') + '</div></aside></div>';
   if (s.deadline && s.deadline > Date.now()) tick();
@@ -253,6 +264,12 @@ function exam(focus) {
 function jump(j) { if (!db.session) return; db.session.pos = j; save(); exam('soal'); window.scrollTo(0, 0); }
 function move(d) { jump(db.session.pos + d); }
 function answer(j) { const s = db.session; if (!s || locked(s)) return; s.ans[current()] = j; save(); exam('opt-' + j); }
+function answerTf(j, x) {
+  const s = db.session;
+  if (!s || locked(s)) return;
+  const a = [...String(s.ans[current()] ?? '-'.repeat(BANK[current()].tf.length))];
+  a[j] = x; s.ans[current()] = a.join(''); save(); exam('tf-' + j + '-' + x);
+}
 function numberAnswer(value) {
   const s = db.session;
   if (!s || locked(s)) return;
@@ -270,14 +287,14 @@ function hint() {
   const id = current();
   s.hints ??= {};
   s.hints[id] = Math.min(3, (s.hints[id] || 0) + 1);
-  if (s.hints[id] === 3 && !BANK[id].numeric && !hintsFor(id).steps[2] && eliminated(id).includes(s.ans[id])) delete s.ans[id];
+  if (s.hints[id] === 3 && !BANK[id].numeric && !BANK[id].tf && !hintsFor(id).steps[2] && eliminated(id).includes(s.ans[id])) delete s.ans[id];
   save(); exam(s.hints[id] < 3 ? 'hint' : 'soal');
 }
 function check() {
   const s = db.session;
   if (!s || s.mode === 'Simulasi' || locked(s)) return;
   const id = current(), a = s.ans[id];
-  if (a == null) return;
+  if (!filled(id, a)) return;
   if (BANK[id].numeric && Number.isNaN(parseNumber(a))) { say('Tulis jawaban dalam bentuk angka, misalnya 1.250 atau 2,5.'); return; }
   s.checked ??= {};
   s.checked[id] = true;
@@ -286,7 +303,7 @@ function check() {
 function advance() {
   const s = db.session;
   if (!s) return;
-  const blank = s.groups[s.g].list.filter(i => s.ans[i] == null).length;
+  const blank = s.groups[s.g].list.filter(i => !filled(i, s.ans[i])).length;
   if (!confirm('Akhiri bagian ini? ' + blank + ' soal kosong. Jawaban bagian ini akan dikunci.')) return;
   if (db.session !== s) return; // waktu bisa habis selama dialog terbuka
   if (s.g === s.groups.length - 1) { finish(true); return; }
@@ -302,6 +319,7 @@ function finish(open) {
   }
   const list = s.groups.flatMap(g => g.list), log = attempts(), sim = s.mode === 'Simulasi', used = Object.fromEntries(Object.entries(s.hints || {}).filter(([, n]) => n > 0));
   let score = 0;
+  for (const i of list) if (!filled(i, s.ans[i])) delete s.ans[i]; // pernyataan yang belum lengkap dihitung kosong
   for (const i of list) {
     const ok = isCorrect(BANK[i], s.ans[i]);
     if (s.ans[i] == null && !sim) continue; // soal latihan yang belum dikerjakan bukan kesalahan
@@ -330,7 +348,7 @@ function setNote(id, text) { if (text.trim()) db.notes[id] = text; else delete d
 function review(id, summary, lines) {
   const v = BANK[id];
   return '<details><summary>' + summary + '</summary><p class="mut small">' + names[v.sub] + ' · ' + esc(v.concept) + ' · ' + LEVELS[levelOf(id)] + ' · ' + sourceOf(v) + '</p><p class="small">' + lessonLink(v.sub, v.concept) + '</p>'
-    + (v.passage ? '<div class="pass"' + (v.sub === 'LBE' ? ' lang="en"' : '') + '>' + esc(v.passage) + '</div>' : '') + '<p><b>' + esc(v.q) + '</b></p><p>' + lines.map(l => l + '<br>').join('') + 'Kunci: <b>' + esc(v.opts[v.key]) + '</b></p><p>' + esc(v.why) + '</p>'
+    + stimulus(v) + '<p><b>' + esc(v.q) + '</b></p>' + (v.tf ? '<ol>' + v.tf.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') + '<p>' + lines.map(l => l + '<br>').join('') + 'Kunci: <b>' + esc(keyText(v)) + '</b></p><p>' + esc(v.why) + '</p>'
     + '<label class="note">Catatan pribadi<textarea rows="2" oninput="setNote(' + id + ',this.value)">' + esc(db.notes[id] || '') + '</textarea></label><div class="actions">' + markButton(id) + '</div></details>';
 }
 

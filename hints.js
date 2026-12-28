@@ -22,7 +22,23 @@ const CONCEPT_HINTS = {
   'PK|Aritmetika modulo': [1, 'Yang diperlukan hanya sisa pembagian, bukan nilai x yang sebenarnya.', 'Ganti x dengan sisa pembagiannya, lalu hitung bentuk yang ditanyakan.', 'Jika hasilnya masih sama atau lebih besar dari pembagi, bagi lagi dan ambil sisanya.'],
   'PK|Kombinasi': [2, 'Urutan pemilihan tidak berpengaruh, jadi gunakan kombinasi.', 'Pisahkan menjadi dua pilihan: dua siswa kelas XI dan satu siswa kelas XII, lalu kalikan.', 'Banyak pasangan dari n orang adalah n(n − 1)/2.'],
 
+  'PK|Bangun ruang': [2, 'Rusuk, diagonal sisi, dan diagonal ruang membentuk segitiga siku-siku.', 'Hitung diagonal sisi dengan Pythagoras lebih dahulu, lalu pakai hasilnya bersama rusuk tegak.'],
+  'PK|Luas di bidang koordinat': [1, 'Panjang sisi mendatar dan tegak dapat dibaca dari selisih koordinat.', 'Tentukan sisi yang sejajar sumbu x sebagai alas, lalu tingginya dari selisih koordinat y.'],
+  'PK|Lingkaran': [2, 'Jari-jari, garis dari pusat, dan busur yang dihadapi adalah kunci soal lingkaran.', 'Gambar jari-jari yang diperlukan. Cari segitiga siku-siku atau sudut yang menghadap busur yang sama.'],
+  'PK|Trigonometri segitiga': [2, 'Sinus = depan/miring, cosinus = samping/miring, tangen = depan/samping.', 'Tentukan sisi depan dan samping dari sudut yang ditanyakan. Sisi miring selalu di depan sudut siku-siku.'],
+  'PK|Membandingkan dua besaran': [2, 'Hitung atau sederhanakan P dan Q dengan cara yang sama.', 'Periksa apakah lebih dari satu nilai mungkin. Jika hubungannya berubah, hubungan itu tidak dapat ditentukan.'],
+  'PK|Statistika data': [1, 'Tinggi batang adalah banyak data, bukan nilai datanya. Rata-rata = jumlah nilai ÷ banyak data.', 'Untuk median, urutkan data dan cari yang di tengah. Untuk rata-rata, kalikan nilai dengan banyaknya.'],
+  'PK|Eksponen': [1, 'Ubah semua bilangan ke basis yang sama.', 'Pada basis yang sama, pangkat dijumlahkan saat dikali dan dikurangkan saat dibagi.'],
+  'PK|Kecukupan data': [2, 'Yang dinilai adalah cukup atau tidaknya informasi, bukan besar jawabannya.', 'Uji pernyataan (1) sendiri, lalu (2) sendiri. Gabungkan hanya bila keduanya belum cukup.'],
+  'PK|Garis di bidang koordinat': [2, 'Gradien = selisih y ÷ selisih x dari dua titik pada garis.', 'Tulis persamaan y = mx + c dari grafik. Hasil kali gradien dua garis yang tegak lurus adalah −1.'],
+
   // Penalaran Matematika
+  'PM|Membaca grafik': [2, 'Kemiringan grafik menunjukkan laju perubahan. Bagian mendatar berarti tidak ada perubahan.', 'Baca dua titik pada setiap bagian grafik, lalu hitung perubahan untuk setiap satuan.'],
+  'PM|Pola gambar': [2, 'Bandingkan satu pola dengan pola sebelumnya: apa yang ditambah, dikali, atau dihapus?', 'Tulis nilai beberapa pola pertama, lalu hitung berapa langkah menuju pola yang ditanyakan.'],
+  'PM|Peluang dari gambar': [2, 'Peluang = banyak hasil yang diinginkan ÷ banyak semua hasil.', 'Hitung bola tiap warna dari gambar. Bila bola tidak dikembalikan, jumlahnya berkurang.'],
+  'PM|Fungsi dan grafik': [3, 'Setiap titik pada kurva memasangkan waktu dengan tinggi.', 'Samakan fungsi dengan tinggi yang ditanyakan. Manfaatkan sifat simetris kurva kuadrat.'],
+  'PM|Skala dan bangun': [2, 'Bangun yang tidak beraturan bisa dilengkapi menjadi persegi panjang, lalu dikurangi.', 'Cari panjang sisi yang belum tertulis. Bila panjang dikali k, luas dikali k².'],
+  'PM|Interpretasi data': [1, 'Tentukan dahulu bagian dan keseluruhannya.', 'Jumlahkan semua batang yang diperlukan sebelum membandingkan atau menghitung persentase.'],
   'PM|Debit bersih': [1, 'Air masuk dan keluar bersamaan, jadi gunakan debit bersih.', 'Hitung tambahan volume yang masih dibutuhkan, bukan volume akhirnya.', 'Waktu = (volume tujuan − volume awal) ÷ (debit masuk − debit keluar).'],
   'PM|Pembulatan kapasitas': [2, 'Jumlah kendaraan harus bulat dan mencukupi semua orang.', 'Jumlahkan peserta dan pendamping, lalu bulatkan ke atas hasil bagi dengan kapasitas.', 'Kursi kosong = jumlah minibus × kapasitas − jumlah orang.'],
   'PM|Laba setelah biaya tetap': [2, 'Setiap kotak menyumbang margin, yaitu harga jual dikurangi biaya bahan.', 'Total margin harus menutup biaya sewa sekaligus target laba.', 'Bagi (sewa + target laba) dengan margin per kotak, lalu bulatkan ke atas.'],
@@ -49,6 +65,11 @@ const CONCEPT_HINTS = {
   'PU|Konversi satuan': [2, 'Skala mengubah jarak di peta menjadi jarak sebenarnya.', 'Pada skala 1 : 25.000, setiap 4 cm mewakili 1 km.', 'Waktu dalam menit = jarak (km) ÷ kecepatan (km/jam) × 60.'],
   'PU|Laju relatif': [3, 'Mobil kedua mengejar jarak yang sudah ditempuh mobil pertama.', 'Gunakan selisih kecepatan sebagai laju pengejaran.', 'Waktu mengejar = kecepatan mobil pertama × waktu tunda ÷ selisih kecepatan.'],
   'PU|Titik impas': [1, 'Biaya awal paket A diimbangi oleh tarif per lembar yang lebih murah.', 'Hitung selisih tarif per lembar kedua paket.', 'Bagi biaya awal dengan selisih tarif per lembar.'],
+
+  'PU|Membaca diagram': [1, 'Baca judul, satuan, dan nilai pada setiap bagian diagram terlebih dahulu.', 'Untuk persentase perubahan, bagi selisihnya dengan nilai awal, bukan nilai akhir.'],
+  'PU|Membaca tabel': [2, 'Hubungkan kolom yang diperlukan. Tidak semua angka tersedia langsung.', 'Laba total = (harga jual − harga beli) × jumlah terjual. Hitung untuk setiap baris.'],
+  'PU|Kecukupan data': [3, 'Yang dinilai adalah cukup atau tidaknya informasi, bukan besar jawabannya.', 'Uji pernyataan (1) sendiri, lalu (2) sendiri. Gabungkan hanya bila keduanya belum cukup.'],
+  'PU|Pola gambar': [1, 'Hitung banyak unsur pada setiap pola, lalu lihat selisihnya.', 'Hubungkan banyak unsur dengan nomor pola, bukan hanya dengan pola sebelumnya.'],
 
   // Penalaran Umum: deduktif
   'PU|Kontraposisi': [2, 'Rangkaian “jika … maka …” dapat dibaca terbalik melalui kontraposisi.', 'Jika akibat terakhir tidak terjadi, telusuri mundur ke sebab pertama.'],
@@ -81,6 +102,8 @@ const CONCEPT_HINTS = {
 
 // Untuk soal bacaan: [pola nama konsep, tingkat, petunjuk 1, petunjuk 2]. Pola pertama yang cocok dipakai.
 const FAMILY_HINTS = [
+  [/^Pola kalimat/, 2, 'Soal ini menguji susunan fungsi kalimat: subjek, predikat, objek, dan keterangan.', 'Tandai fungsi setiap bagian kalimat acuan, lalu cari kalimat dengan urutan fungsi yang sama.'],
+  [/^Penguraian bahasa/, 2, 'Bandingkan dua contoh yang hanya berbeda pada satu bagian.', 'Cocokkan kata yang berulang dengan arti yang berulang, lalu perhatikan urutan katanya.'],
   [/baku|^Tanda|^Penulisan|imbuhan/, 1, 'Soal ini menguji kaidah ejaan atau pembentukan kata.', 'Baca kalimat perlahan. Periksa bentuk kata dasar, imbuhan, dan jeda antarbagian kalimat.'],
   [/rujukan/i, 1, 'Soal ini menanyakan hal yang ditunjuk oleh suatu kata.', 'Lihat kalimat tepat sebelum kata itu, lalu ganti katanya dengan tiap pilihan dan periksa maknanya.'],
   [/tokoh|sudut pandang|perspektif|^Sikap|^Nada|motif/i, 2, 'Perhatikan siapa yang berbicara atau bertindak dan bagaimana sikapnya.', 'Cari tindakan atau pilihan kata yang menunjukkan sikap itu. Hindari pilihan yang terlalu ekstrem.'],
@@ -100,13 +123,25 @@ const FAMILY_HINTS = [
 const LEVELS = { 1: 'Dasar', 2: 'Menengah', 3: 'Lanjut' };
 
 /** Data petunjuk untuk satu soal: { level, steps: [teks1, teks2, teks3 | null] }. */
-function hintsFor(id) {
+function conceptHints(id) {
   const item = BANK[id], own = CONCEPT_HINTS[item.sub + '|' + item.concept];
   if (own) return { level: own[0], steps: [own[1], own[2], own[3] || null] };
   const family = FAMILY_HINTS.find(f => f[0].test(item.concept));
   return family
     ? { level: family[1], steps: [family[2], family[3], null] }
     : { level: 2, steps: ['Konsep yang diuji: ' + item.concept + '.', 'Tandai kata kunci pertanyaan, lalu cari bagian bacaan yang membahasnya.', null] };
+}
+
+/** Petunjuk konsep, disesuaikan untuk soal benar/salah dan soal nomor kalimat yang tidak punya pilihan untuk disingkirkan. */
+function hintsFor(id) {
+  const item = BANK[id], { level, steps } = conceptHints(id);
+  if (!item.tf && !item.numeric) return { level, steps };
+  let [one, two, three] = steps;
+  if (item.clue) three = item.clue;
+  if (/pilihan/i.test(two)) two = item.tf ? 'Nilai setiap pernyataan secara terpisah, lalu cari bagian soal yang mendukung atau membantahnya.' : 'Periksa kalimat satu per satu dan catat nomor yang mencurigakan.';
+  if (!three && item.tf) { const j = id % item.tf.length; three = 'Pernyataan ' + (j + 1) + ' bernilai ' + (item.key[j] === 'B' ? 'Benar' : 'Salah') + '. Periksa dua pernyataan lainnya.'; }
+  if (!three && item.numeric) { const k = Number(item.opts[item.key]), other = k > 2 ? k - 2 : k + 2; three = 'Jawabannya adalah nomor ' + Math.min(k, other) + ' atau ' + Math.max(k, other) + '.'; }
+  return { level, steps: [one, two, three] };
 }
 
 /** Dua pilihan salah yang disingkirkan pada petunjuk ketiga. Selalu sama untuk soal yang sama. */
