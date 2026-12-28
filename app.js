@@ -26,7 +26,14 @@ function say(text, sticky) {
 const today = () => Math.floor((Date.now() + 7 * 3600000) / 86400000), day = () => db.first == null ? 1 : Math.max(1, today() - db.first + 1);
 /** Target bertahap menurut hari ke-d. */
 function plan(d) { return d <= 30 ? 30 : d <= 44 ? 40 : d <= 58 ? 55 : d <= 72 ? 70 : d <= 86 ? 85 : 100; }
-const target = d => db.settings.full ? 100 : plan(d);
+const DAILY_MIN = 5, DAILY_MAX = 200, COUNTS = [10, 20, 30, 50, 75, 100];
+/** Pilihan jumlah soal harian: angka, atau 'bertahap' untuk rencana 30 sampai 100. Tanpa pilihan: 100. */
+const dailyChoice = () => { const d = db.settings.daily; return d === 'bertahap' || (Number.isInteger(d) && d >= DAILY_MIN && d <= DAILY_MAX) ? d : 100; };
+const target = d => dailyChoice() === 'bertahap' ? plan(d) : dailyChoice();
+/** Jumlah soal untuk latihan selain latihan harian dan simulasi. */
+const practiceCount = () => COUNTS.includes(db.settings.count) ? db.settings.count : 10;
+const countSelect = () => '<label>Jumlah soal<select id="f-n" onchange="setCount(this.value)">' + COUNTS.map(n => '<option' + (n === practiceCount() ? ' selected' : '') + '>' + n + '</option>').join('') + '</select></label>';
+function setCount(n) { db.settings.count = Number(n); save(); }
 function done() { return db.history.filter(h => h.date === today() && h.mode === 'Harian').reduce((n, h) => n + h.answered, 0); }
 
 /* ---------- Memilih soal ---------- */
@@ -112,25 +119,33 @@ function streakOf(list = []) {
 
 /* ---------- Beranda ---------- */
 function home() {
-  const goal = target(day()), count = done(), s = db.session, left = EXAM_DAY - today();
+  const goal = target(day()), choice = dailyChoice(), count = done(), s = db.session, left = EXAM_DAY - today();
   const active = s?.mode === 'Harian' ? Object.entries(s.ans).filter(([id, a]) => filled(id, a)).length : 0, next = nextLesson(), cards = cardStats();
   app.innerHTML = '<section class="hero"><div><span class="eyebrow">Latihan mandiri · UTBK 2027</span><h1>Ruang latihanmu.</h1><p>Target hari ' + day() + ' adalah <strong>' + goal + ' soal</strong> dari tujuh subtes.</p>'
     + (left > 0 ? '<p>' + left + ' hari menuju UTBK, 20–29 April 2027.</p>' : '')
-    + button(s ? 'Lanjutkan sesi' : count >= goal ? 'Lihat hasil hari ini' : 'Mulai latihan harian', s ? 'resume()' : count >= goal ? "location.hash='riwayat'" : "start('Harian')", 'primary')
+    + button(s ? 'Lanjutkan sesi' : count >= goal ? 'Lihat hasil hari ini' : 'Mulai latihan harian', s ? 'resume()' : count >= goal ? "location.hash='riwayat'" : "start('Harian')", 'primary') + ' ' + button('Atur jumlah soal', "document.getElementById('jumlah-harian').scrollIntoView({block:'start'});document.getElementById('jumlah').focus({preventScroll:true})")
     + '</div><div class="art" aria-hidden="true">' + Array.from({ length: 15 }, (_, i) => '<i style="transform:translate(-50%,-50%) rotate(' + i * 12 + 'deg) scaleX(.42)"></i>').join('') + '</div></section>'
     + '<section class="section"><h2>Meja belajar</h2><div class="cards four"><div class="card"><span class="tag">HARIAN</span><h3>Target hari ini</h3><div class="num">' + count + ' / ' + goal + '</div>'
     + '<p class="mut">' + (active ? active + ' jawaban lagi tersimpan di sesi yang sedang berjalan.' : 'Jawaban dalam sesi harian yang telah diselesaikan.') + '</p></div>'
     + '<div class="card"><span class="tag">PELAJARAN</span><h3>' + (next ? esc(next.title) : 'Semua pelajaran selesai') + '</h3><p>' + lessonsDone() + ' dari ' + LESSONS.length + ' pelajaran selesai.<br>' + (cards.waiting ? cards.waiting + ' kartu hafalan perlu diulang. <a href="#kartu">Ulang kartu</a>' : '<a href="#kartu">Buka kartu hafalan</a>') + '</p>' + button(next ? db.learn.pos[next.id] != null ? 'Lanjutkan pelajaran' : 'Mulai pelajaran' : 'Buka pelajaran', "location.hash='belajar" + (next ? '-' + next.id : '') + "'") + '</div>'
     + '<div class="card"><span class="tag">SIMULASI</span><h3>Tryout penuh</h3><p>160 soal · 195 menit<br>Timer terpisah untuk setiap bagian.</p>' + button('Lihat simulasi', "location.hash='simulasi'") + '</div>'
     + '<div class="card"><span class="tag">ULANGI SOAL</span><h3>Latih soal yang keliru</h3><p>' + Object.keys(db.miss).length + ' soal perlu ditinjau kembali.</p>' + button('Buka kesalahan', "location.hash='kesalahan'") + '</div></div></section>'
-    + '<section class="section"><h2>Rencana harian</h2><label class="check"><input type="checkbox" ' + (db.settings.full ? 'checked' : '') + ' onchange="setFull(this.checked)"> Langsung 100 soal per hari</label>' + adaptiveBox()
-    + (db.settings.full ? '<p class="mut">Target bertahap dimatikan. Hapus centang untuk kembali ke rencana 30 sampai 100 soal.</p>' : '<div class="rows">' + [['1–30', 30], ['31–44', 40], ['45–58', 55], ['59–72', 70], ['73–86', 85], ['87 dan seterusnya', 100]].map(([a, b]) => '<div class="row"><b>Hari ' + a + '</b><span>' + b + ' soal / hari</span></div>').join('') + '</div>')
-    + '<p class="mut">Dihitung sejak latihan harian pertama, mengikuti tanggal Jakarta. Riwayat tersimpan di browser ini.</p></section>';
+    + '<section class="section"><h2 id="jumlah-harian">Jumlah soal harian</h2><div class="box"><div class="counts" role="group" aria-label="Jumlah soal per hari">' + [20, 30, 50, 75, 100].map(n => button(n + ' soal', 'setDaily(' + n + ')', choice === n ? 'here' : '', 'aria-pressed="' + (choice === n) + '"')).join('') + button('Bertahap 30–100', "setDaily('bertahap')", choice === 'bertahap' ? 'here' : '', 'aria-pressed="' + (choice === 'bertahap') + '"') + '</div>'
+    + '<form class="counts" onsubmit="event.preventDefault();setDaily(this.elements.jumlah.value)"><label>Jumlah lain (' + DAILY_MIN + '–' + DAILY_MAX + ')<input type="number" id="jumlah" name="jumlah" class="field" min="' + DAILY_MIN + '" max="' + DAILY_MAX + '" step="1" required inputmode="numeric" value="' + goal + '"></label><button type="submit">Simpan jumlah</button></form>' + adaptiveBox() + '</div>'
+    + (choice !== 'bertahap' ? '' : '<div class="rows after">' + [['1–30', 30], ['31–44', 40], ['45–58', 55], ['59–72', 70], ['73–86', 85], ['87 dan seterusnya', 100]].map(([a, b]) => '<div class="row"><b>Hari ' + a + '</b><span>' + b + ' soal / hari</span></div>').join('') + '</div>')
+    + '<p class="mut after">Dihitung sejak latihan harian pertama, mengikuti tanggal Jakarta. Riwayat tersimpan di browser ini.</p></section>';
 }
-function setFull(on) { db.settings.full = on; save(); home(); }
+function setDaily(value) {
+  const n = value === 'bertahap' ? value : Number(value);
+  if (n !== 'bertahap' && !(Number.isInteger(n) && n >= DAILY_MIN && n <= DAILY_MAX)) { say('Tulis angka bulat dari ' + DAILY_MIN + ' sampai ' + DAILY_MAX + '.'); return; }
+  const y = window.scrollY;
+  db.settings.daily = n; save(); home(); window.scrollTo(0, y);
+  (document.querySelector('.counts .here') || document.getElementById('jumlah')).focus({ preventScroll: true });
+  say('Target hari ini ' + target(day()) + ' soal.' + (db.session?.mode === 'Harian' ? ' Sesi harian yang sedang berjalan tidak berubah; jumlah baru berlaku setelah sesi itu selesai.' : ''));
+}
 
 /* ---------- Bank soal ---------- */
-const filter = { level: '', status: '', format: '', n: 10 };
+const filter = { level: '', status: '', format: '' };
 const FORMATS = { '': ['Semua bentuk', () => true], mc: ['Pilihan ganda', v => !v.numeric && !v.tf], tf: ['Benar atau salah', v => v.tf], num: ['Isian angka', v => v.numeric], chart: ['Grafik dan tabel', v => ['bar', 'line', 'pie', 'table'].includes(v.fig?.t)], image: ['Gambar', v => ['draw', 'plane'].includes(v.fig?.t)] };
 const STATUSES = { '': 'Semua soal', new: 'Belum pernah dikerjakan', miss: 'Pernah keliru', mark: 'Ditandai' };
 function filtered(pool) {
@@ -152,7 +167,7 @@ function countPools() {
 function bank() {
   const { levels } = journey();
   app.innerHTML = '<h1>Bank soal</h1><p class="mut">Semua soal saat ini adalah latihan orisinal yang dibuat dengan AI, bukan soal resmi UTBK. Beberapa konsep hitungan memiliki variasi angka.</p>'
-    + '<div class="filters">' + select('f-level', 'Tingkat', 'level', [['', adaptive() ? 'Sesuai tingkatmu' : 'Semua tingkat'], ...Object.entries(LEVELS)]) + select('f-format', 'Bentuk soal', 'format', Object.entries(FORMATS).map(([k, f]) => [k, f[0]])) + select('f-status', 'Status', 'status', Object.entries(STATUSES)) + select('f-n', 'Jumlah soal', 'n', [[10, '10'], [20, '20'], [30, '30']]) + '</div>'
+    + '<div class="filters">' + select('f-level', 'Tingkat', 'level', [['', adaptive() ? 'Sesuai tingkatmu' : 'Semua tingkat'], ...Object.entries(LEVELS)]) + select('f-format', 'Bentuk soal', 'format', Object.entries(FORMATS).map(([k, f]) => [k, f[0]])) + select('f-status', 'Status', 'status', Object.entries(STATUSES)) + countSelect() + '</div>'
     + '<p class="mut small">Tingkat adalah perkiraan per konsep, bukan data statistik ujian. ' + (adaptive() ? 'Tanpa saringan tingkat, soal menyesuaikan tingkatmu di tiap subtes.' : 'Penyesuaian tingkat sedang dimatikan.') + ' <a href="#progres">Lihat tingkat latihan</a></p><div class="rows">'
     + Object.keys(names).map(k => '<div class="row"><div><span class="tag">' + k + '</span> <b>' + names[k] + '</b> <span class="mut small lv">Tingkatmu: ' + LEVELS[levels[k].level] + '</span><p class="mut" id="count-' + k + '"></p><select aria-label="Pilih konsep ' + names[k] + '" id="topic-' + k + '" onchange="countPools()"><option value="">Semua konsep</option>' + [...new Set(BANK.filter(v => v.sub === k).map(v => v.concept))].sort().map(c => '<option>' + esc(c) + '</option>').join('') + '</select></div>' + button('Latih', "start('Subtes','" + k + "')", '', 'id="go-' + k + '" aria-label="Latih ' + names[k] + '"') + '</div>').join('')
     + '</div><div class="section"><a href="https://docs.google.com/document/d/1Y50bhqktxfG3Eun02dueJMGh9K9jquHsV8anqYvoNvM/edit" target="_blank" rel="noopener">Buka koleksi latihan tambahan dan jadwal 30 hari</a></div>';
@@ -167,7 +182,7 @@ function simulation() {
 }
 
 /* ---------- Sesi latihan ---------- */
-/** mode 'Subtes' memakai k = kode subtes; 'Topik' juga memakai concept; 'Pelajaran' memakai k = id pelajaran. */
+/** mode 'Subtes' memakai k = kode subtes; 'Topik' juga memakai concept; 'Pelajaran' dan 'Konsep' memakai k = id-nya. */
 function start(mode, k, concept) {
   if (db.session) { if (confirm('Ada sesi aktif. Lanjutkan sesi tersebut?')) resume(); return; }
   let groups = [];
@@ -184,12 +199,13 @@ function start(mode, k, concept) {
       const per = subs.map((sub, j) => { const pool = ids.filter(i => BANK[i].sub === sub), k = Math.floor(n / 7) + ((j - offset + 7) % 7 < n % 7 ? 1 : 0); return levels ? pickLevel(pool, k, levels[sub]) : pick(pool, k); });
       list = [];
       while (per.some(a => a.length)) per.forEach(a => { if (a.length) list.push(a.shift()); });
-    } else if (mode === 'Ulang kaji') list = pick(Object.keys(db.miss).map(Number), 20);
-    else if (mode === 'Tersimpan') list = pick(Object.keys(db.marks).map(Number), 20);
-    else if (mode === 'Topik') { list = pick(ids.filter(i => BANK[i].sub === k && BANK[i].concept === concept), 10); label = names[k] + ' · ' + concept; }
-    else if (mode === 'Pelajaran') { const l = lessonById.get(k); list = pick(ids.filter(i => BANK[i].sub === l.sub && l.concepts.includes(BANK[i].concept)), 10); label = l.title; }
+    } else if (mode === 'Ulang kaji') list = pick(Object.keys(db.miss).map(Number), practiceCount());
+    else if (mode === 'Tersimpan') list = pick(Object.keys(db.marks).map(Number), practiceCount());
+    else if (mode === 'Topik') { list = pick(ids.filter(i => BANK[i].sub === k && BANK[i].concept === concept), practiceCount()); label = names[k] + ' · ' + concept; }
+    else if (mode === 'Pelajaran') { const l = lessonById.get(k); list = pick(ids.filter(i => BANK[i].sub === l.sub && l.concepts.includes(BANK[i].concept)), practiceCount()); label = l.title; }
+    else if (mode === 'Konsep') { const c = conceptById.get(k); list = pick(conceptPool(c), practiceCount()); label = c.name; }
     else {
-      const pool = poolFor(k), n = Number(filter.n) || 10;
+      const pool = poolFor(k), n = practiceCount();
       list = adaptive() && !filter.level && ['', 'new'].includes(filter.status) ? pickLevel(pool, n, journey().levels[k]) : pick(pool, n); label = names[k];
     }
     if (!list.length) { say('Belum ada soal yang cocok untuk latihan ini.'); return; }
@@ -220,8 +236,8 @@ function hintBox(s, id) {
   const used = s.hints?.[id] || 0, steps = hintsFor(id).steps, item = BANK[id];
   if (s.mode === 'Simulasi') return '';
   const text = n => steps[n] || (item.numeric || item.tf ? 'Tulis langkahmu, lalu periksa satuan dan pembulatan yang diminta.' : 'Dua pilihan yang salah sudah disingkirkan.');
-  return '<div class="hints">' + Array.from({ length: used }, (_, n) => '<p><b>Petunjuk ' + (n + 1) + '.</b> ' + esc(text(n)) + '</p>').join('')
-    + (used < 3 && !s.checked?.[id] ? button(used ? 'Petunjuk berikutnya (' + (used + 1) + '/3)' : 'Beri petunjuk', 'hint()', '', 'id="hint"') : '')
+  return '<div class="hints"><div class="split"><b>Petunjuk</b><span class="mut small">' + used + ' dari 3 dibuka</span></div>' + (used || s.checked?.[id] ? '' : '<p class="mut small">Buka satu per satu bila buntu. Petunjuk 1 tidak dihitung sebagai bantuan besar.</p>') + Array.from({ length: used }, (_, n) => '<p><b>' + (n + 1) + '.</b> ' + esc(text(n)) + '</p>').join('') + (used ? '<p class="small">' + conceptLink(item.sub, item.concept) + '</p>' : '')
+    + (used < 3 && !s.checked?.[id] ? button(used ? 'Buka petunjuk ' + (used + 1) : 'Beri petunjuk', 'hint()', '', 'id="hint"') : '')
     + (used >= 2 ? '<p class="mut small">Soal ini dicatat sebagai latihan dengan bantuan.</p>' : '') + '</div>';
 }
 
@@ -347,8 +363,9 @@ function setNote(id, text) { if (text.trim()) db.notes[id] = text; else delete d
 /** Kartu pembahasan yang dipakai di hasil, kesalahan, dan simpanan. */
 function review(id, summary, lines) {
   const v = BANK[id];
-  return '<details><summary>' + summary + '</summary><p class="mut small">' + names[v.sub] + ' · ' + esc(v.concept) + ' · ' + LEVELS[levelOf(id)] + ' · ' + sourceOf(v) + '</p><p class="small">' + lessonLink(v.sub, v.concept) + '</p>'
+  return '<details><summary>' + summary + '</summary><p class="mut small">' + names[v.sub] + ' · ' + esc(v.concept) + ' · ' + LEVELS[levelOf(id)] + ' · ' + sourceOf(v) + '</p><p class="small">' + [conceptLink(v.sub, v.concept), lessonLink(v.sub, v.concept)].filter(Boolean).join(' · ') + '</p>'
     + stimulus(v) + '<p><b>' + esc(v.q) + '</b></p>' + (v.tf ? '<ol>' + v.tf.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') + '<p>' + lines.map(l => l + '<br>').join('') + 'Kunci: <b>' + esc(keyText(v)) + '</b></p><p>' + esc(v.why) + '</p>'
+    + '<details class="data"><summary>Lihat petunjuk soal ini</summary><ol>' + hintsFor(id).steps.filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>'
     + '<label class="note">Catatan pribadi<textarea rows="2" oninput="setNote(' + id + ',this.value)">' + esc(db.notes[id] || '') + '</textarea></label><div class="actions">' + markButton(id) + '</div></details>';
 }
 
@@ -378,7 +395,7 @@ function mistakes() {
   const log = attempts(), all = Object.keys(db.miss).map(Number), list = all.filter(i => !view.sub || BANK[i].sub === view.sub);
   const weak = topicStats().filter(t => t.wrong >= 2).sort((a, b) => a.rate - b.rate || b.wrong - a.wrong).slice(0, 8);
   app.innerHTML = '<h1>Kesalahan</h1><p class="mut">Soal keluar dari daftar setelah dijawab benar ' + MASTERY + ' kali berturut-turut tanpa petunjuk kedua atau ketiga.</p>'
-    + (all.length ? button('Ulangi soal yang belum dikuasai', "start('Ulang kaji')", 'primary') : '')
+    + (all.length ? '<div class="filters">' + countSelect() + '</div>' + button('Ulangi soal yang belum dikuasai', "start('Ulang kaji')", 'primary') : '')
     + '<section class="section"><h2>Topik yang berulang keliru</h2><div class="rows">' + (weak.length ? weak.map(topicRow).join('') : '<div class="row">Belum ada topik dengan dua kekeliruan atau lebih.</div>') + '</div></section>'
     + '<section class="section"><h2>Daftar soal</h2>' + (all.length ? '<label class="inline">Subtes <select onchange="view.sub=this.value;view.shown=PAGE;mistakes()"><option value="">Semua (' + all.length + ')</option>' + Object.keys(names).map(k => '<option value="' + k + '"' + (view.sub === k ? ' selected' : '') + '>' + names[k] + ' (' + all.filter(i => BANK[i].sub === k).length + ')</option>').join('') + '</select></label>' : '')
     + (list.length ? list.slice(0, view.shown).map(id => {
@@ -391,7 +408,7 @@ function mistakes() {
 /* ---------- Simpanan ---------- */
 function saved() {
   const list = [...new Set([...Object.keys(db.marks), ...Object.keys(db.notes)].map(Number))].sort((a, b) => a - b);
-  app.innerHTML = '<h1>Simpanan</h1><p class="mut">Soal yang kamu simpan dan soal yang memiliki catatan.</p>' + (Object.keys(db.marks).length ? button('Latih soal tersimpan', "start('Tersimpan')", 'primary') : '')
+  app.innerHTML = '<h1>Simpanan</h1><p class="mut">Soal yang kamu simpan dan soal yang memiliki catatan.</p>' + (Object.keys(db.marks).length ? '<div class="filters">' + countSelect() + '</div>' + button('Latih soal tersimpan', "start('Tersimpan')", 'primary') : '')
     + (list.length ? Object.keys(names).map(k => {
       const mine = list.filter(i => BANK[i].sub === k);
       return mine.length ? '<section class="section"><h2>' + names[k] + '</h2>' + mine.map(id => review(id, esc(BANK[id].concept) + (db.notes[id] ? ' · ada catatan' : ''), [])).join('') + '</section>' : '';
@@ -421,7 +438,7 @@ function result(i) {
 function dataPage() {
   let undo = false;
   try { undo = localStorage.getItem(K_BEFORE_IMPORT) != null; } catch { /* tombol tidak ditampilkan */ }
-  app.innerHTML = '<h1>Cadangan data</h1><p class="mut">Progres hanya ada di browser ini. Unduh cadangan secara berkala, terutama sebelum membersihkan browser atau pindah perangkat.</p><div class="cards two"><div class="card"><h3>Unduh cadangan</h3><p>' + db.history.length + ' sesi, ' + Object.keys(db.miss).length + ' soal keliru, ' + Object.keys(db.marks).length + ' soal tersimpan, dan ' + Object.keys(db.notes).length + ' catatan.</p>' + button('Unduh cadangan', "download('ruang-nalar-'+new Date().toISOString().slice(0,10)+'.json',backupText())", 'primary') + '</div>'
+  app.innerHTML = '<h1>Cadangan data</h1><p class="mut">Progres hanya ada di browser ini. Unduh cadangan secara berkala, terutama sebelum membersihkan browser atau pindah perangkat.</p><div class="cards two"><div class="card"><h3>Unduh cadangan</h3><p>' + db.history.length + ' sesi, ' + Object.keys(db.miss).length + ' soal keliru, ' + Object.keys(db.marks).length + ' soal tersimpan, dan ' + Object.keys(db.notes).length + ' catatan.</p>' + button('Unduh cadangan', "download('utbk-academy-'+new Date().toISOString().slice(0,10)+'.json',backupText())", 'primary') + '</div>'
     + '<div class="card"><h3>Pulihkan cadangan</h3><p>Isi berkas akan menggantikan progres di browser ini. Progres saat ini disimpan agar bisa dikembalikan.</p><label class="file">Pilih berkas cadangan<input type="file" accept="application/json,.json" onchange="importFile(this)"></label>' + (undo ? button('Kembalikan progres sebelum pemulihan', 'undoImport()') : '') + '</div></div>'
     + (damagedKeys().length ? '<section class="section"><h2>Salinan data yang rusak</h2><p class="mut">Isi asli sebelum diperbaiki. Unduh bila ingin mencoba menyelamatkannya.</p>' + damagedKeys().map(k => button('Unduh salinan ' + new Date(Number(k.slice(K_DAMAGED.length))).toLocaleString('id-ID'), "download('data-rusak.json',localStorage.getItem(" + js(k) + '))')).join(' ') + '</section>' : '');
 }
@@ -442,16 +459,17 @@ function undoImport() {
 }
 
 /* ---------- Rute ---------- */
-const routes = { beranda: home, belajar: learn, rumus: formulas, kartu: cardsPage, bank, simulasi: simulation, progres: progress, pencapaian: awardsPage, kesalahan: mistakes, simpanan: saved, riwayat: history, data: dataPage };
+const routes = { beranda: home, konsep: () => concepts(), belajar: learn, rumus: formulas, kartu: cardsPage, bank, simulasi: simulation, progres: progress, pencapaian: awardsPage, kesalahan: mistakes, simpanan: saved, riwayat: history, data: dataPage };
 function render() {
-  const route = location.hash.slice(1) || 'beranda', section = route.startsWith('hasil-') ? 'riwayat' : /^(belajar-|rumus$|kartu$)/.test(route) ? 'belajar' : route === 'pencapaian' ? 'progres' : route;
+  const route = location.hash.slice(1) || 'beranda', section = route.startsWith('hasil-') ? 'riwayat' : route.startsWith('konsep-') ? 'konsep' : /^(belajar-|rumus$|kartu$)/.test(route) ? 'belajar' : route === 'pencapaian' ? 'progres' : route;
   document.querySelectorAll('nav a').forEach(a => { const on = a.hash === '#' + section; a.classList.toggle('active', on); if (on) a.setAttribute('aria-current', 'page'); else a.removeAttribute('aria-current'); });
   if (route === 'sesi') { tick(); if (db.session) exam(); else if (location.hash === '#sesi') history(); }
   else if (route.startsWith('hasil-')) result(Number(route.slice(6)));
   else if (route.startsWith('belajar-')) lesson(route.slice(8));
+  else if (route.startsWith('konsep-')) concepts(route.slice(7));
   else (routes[route] || home)();
   if (db.session && route !== 'sesi' && route !== 'beranda') app.insertAdjacentHTML('afterbegin', '<p class="notice"><a href="#sesi">Lanjutkan sesi aktif</a></p>');
-  window.scrollTo(0, 0);
+  if (conceptById.has(route.slice(7)) && route.startsWith('konsep-')) document.getElementById('k-' + route.slice(7)).scrollIntoView({ block: 'start' }); else window.scrollTo(0, 0);
 }
 window.addEventListener('hashchange', render);
 // Tab lain mengubah progres: pakai data terbaru agar tidak saling menimpa.

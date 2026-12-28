@@ -120,6 +120,408 @@ const FAMILY_HINTS = [
   [/kepaduan|kohesi|penempatan|urutan waktu|pelengkap|rincian/i, 2, 'Soal ini menguji keterpaduan antarkalimat.', 'Baca kalimat sebelum dan sesudahnya. Pastikan topik dan urutannya bersambung.']
 ];
 
+/*
+ * Petunjuk kedua khusus untuk soal bacaan: "nomor soal|petunjuk". Petunjuk konsep di atas berlaku untuk banyak soal,
+ * sedangkan baris ini menunjuk bagian yang perlu dibaca pada satu soal tertentu tanpa menyebut jawabannya.
+ */
+const QUESTION_HINTS = new Map(`0|Jangkar kapal menahan posisi. Dalam teks, apa yang “ditahan” oleh angka kemarin ketika pedagang mulai menawar?
+1|Lihat keterangan angka yang disebut tepat sebelumnya. Harga apa, dan dari hari apa?
+2|Bandingkan nada kalimat terakhir dengan kalimat sebelumnya. Apakah ia menambah pujian atau memberi syarat?
+3|Pikirkan mengapa harga lama bisa kurang berguna ketika cuaca dan tangkapan berubah.
+4|Pilih yang memuat dua sisi sekaligus: manfaat papan harga dan batasnya.
+5|Pupuk membuat tanaman tumbuh. Apa yang tumbuh di sini, dan lewat kebiasaan apa?
+6|Cari dua kata kerja yang objeknya sama, tetapi satu menambah dan satu mengurangi.
+7|Baca kalimat sesudahnya. Apa yang bisa dilakukan warga terhadap buku itu?
+8|Tanyakan: apakah kejadian sesudah “apabila” sudah pasti terjadi, atau baru kemungkinan?
+9|Peringatan teks menyangkut catatan yang terlambat. Cari kejadian yang memuat masalah itu berulang kali.
+10|Hubungkan “ringan” dengan tanjakan dan pesepeda, bukan dengan berat benda.
+11|Akhiran “-nya” menunjuk jalan. Apa yang dilakukan orang terhadap jalan itu?
+12|Kalimat itu menyebut kebutuhan pemula. Tanyakan pernyataan mana yang didukung olehnya.
+13|“Fokus” adalah hal yang diperhatikan. Apa yang terjadi padanya bila digeser?
+14|Tanjakan adalah bagian jalan dengan ciri tertentu. Cari pasangan bagian dan keseluruhan yang serupa.
+15|Kalimat membahas dua benda yang disebut dengan nama warna sama tetapi tampak berbeda.
+16|Bayangkan pembeli dan penjual memakai istilah berbeda. Apa gunanya melihat kain yang sama?
+17|Jembatan menghubungkan dua sisi. Siapa dua sisi itu, dan apa yang perlu disamakan?
+18|Tandai kalimat yang berisi kesulitan dan kalimat yang berisi tindakan.
+19|Rumuskan prinsipnya dahulu: istilah yang kabur dijelaskan dengan contoh nyata.
+20|Dua kata itu sama-sama memperkenalkan tujuan. Cukup satu yang dipakai.
+21|Bayangkan kegiatannya secara nyata. Apa yang harus selesai sebelum bibit dipindahkan?
+22|Kalimat (4) membahas perbandingan pertumbuhan. Cari kegiatan yang menghasilkan ukuran pertumbuhan.
+23|Ingat pasangan kata benda dan kata sifatnya: yang satu berakhiran “-ik”, yang lain “praktis”.
+24|Tanyakan untuk apa tanggal semai dicatat. Judul harus memuat kegiatan dan tujuannya.
+25|Cari batas antara anak kalimat yang diawali penanda waktu dan induk kalimatnya.
+26|Lihat dua kata kerja sebelumnya. Imbuhan apa yang dipakai keduanya?
+27|Tentukan siapa yang menyimpan. Jadikan pelaku itu subjek dan pertahankan bendanya sebagai objek.
+28|Cari kata untuk benda yang tampak keras tetapi mudah patah.
+29|“Pemeriksaan itu” harus muncul setelah kegiatan memeriksa disebut.
+30|Tentukan apakah kalimat (3) menyatakan alasan, pertentangan, atau langkah berikutnya.
+31|Kedua kata itu bermakna sama. Hapus salah satunya.
+32|Buang keterangan waktu, tempat, dan tujuan. Sisakan siapa melakukan apa.
+33|Teks berjalan dari jadwal sementara ke pemeriksaan. Tahap apa yang wajar datang sesudahnya?
+34|Perhatikan apakah “ulang” menjadi imbuhan atau kata tersendiri yang menerangkan kata kerja.
+35|Cari versi dengan pelaku yang jelas di depan dan kata kerja aktif, tanpa kata berlebih.
+36|Kalimat diawali keterangan tujuan. Koma diletakkan tepat di akhir keterangan itu, sebelum subjek.
+37|Dua kata kerja tidak bisa langsung berdempetan. Tambahkan penanda tujuan di antara keduanya.
+38|Periksa apakah gabungan itu masih menyebut sumber air, tempatnya, tujuannya, dan waktunya.
+39|Cari kata penunjuk yang dipakai untuk benda yang sudah pernah disebut.
+40|Baca keterangan pengunjung sendiri. Apa yang ingin mereka lihat dari tempat duduk itu?
+41|Setelah cahaya disamakan, apakah pilihan kursi berubah? Simpulkan secukupnya, jangan berlebihan.
+42|Alasan yang diuji berkaitan dengan melihat bus. Ubah hal itu saja, lalu amati pilihan kursinya.
+43|“Beberapa” tidak sama dengan “semua”. Apa akibatnya bagi luas simpulan?
+44|Teks menyelidiki alasan di balik suatu kebiasaan. Cari judul yang memuat pertanyaan itu.
+45|Bandingkan pengiriman pertama dan kedua. Catat semua yang berbeda, bukan hanya penutupnya.
+46|Bila jalan yang dilalui berbeda, apa lagi yang bisa memecahkan gelas?
+47|Pada perbandingan yang adil, hanya jenis penutup yang berbeda. Periksa apa lagi yang masih berbeda pada tiap pilihan.
+48|Pilih yang tertulis sebagai hasil hitungan, bukan penjelasan penyebabnya.
+49|Tingkat kerusakan adalah pecah dibagi sesuatu. Angka pembagi apa yang belum ada?
+50|Perhatikan ucapan nenek tentang bunyi lama dan siapa yang diingatnya.
+51|Telinga dipakai untuk mendengar. Apa yang biasanya terdengar dari jam itu dahulu?
+52|Bandingkan yang diharapkan Sari di awal dengan yang ia simpan di akhir.
+53|Siapa yang langkahnya disebut, dan indra apa yang menghubungkannya dengan jam?
+54|Cari rincian yang memperlihatkan pikiran atau harapan, bukan tindakan yang terlihat orang lain.
+55|Bandingkan hal yang dihitung dengan hal yang disimpulkan. Mana yang lebih luas?
+56|Pilih yang benar-benar dicatat selama uji coba, tanpa kata “semua” atau “pasti”.
+57|Sayur melewati beberapa tahap. Tahap mana yang ada dalam catatan koperasi?
+58|Peti dipakai berkali-kali. Bagaimana cara membandingkannya dengan kantong sekali pakai?
+59|Ia meminta data tambahan sebelum menyimpulkan. Sikap apa yang tampak dari permintaan itu?
+60|Lihat jam dan hari pada amplop. Bagaimana keduanya bisa memengaruhi jumlah lapak yang terlihat?
+61|Label yang baik hanya menyebut yang tampak di foto dan keadaan saat dipotret.
+62|Dua foto hanya memperlihatkan dua saat. Data seperti apa yang bisa menunjukkan perubahan dari waktu ke waktu?
+63|Pisahkan yang sama dari yang berbeda pada kedua foto.
+64|Kurator mengubah keterangan, bukan membuang fotonya. Apa artinya bagi sumber yang terbatas?
+65|Lani mengamati satu parit. Apa yang ditunjukkan pengamatan di tempat lain?
+66|Pintu air dapat mengalihkan aliran. Jadi, keringnya parit bisa memiliki berapa macam penyebab?
+67|Aliran bisa berubah sepanjang hari. Apa yang dicegah dengan mencatat pada jam yang sama?
+68|Bedakan yang dilihat Lani sendiri dari pendapatnya tentang seluruh kampung.
+69|Perhatikan kapan parit berhenti mengalir. Jadwal apa yang bertepatan dengannya?
+70|Aturan hanya menghitung waktu menyeberang. Siapa yang tetap gagal, dan mengapa?
+71|Cari angka detik yang ditambahkan pada paragraf kedua. Untuk apa detik itu diberikan?
+72|Ada dua waktu berbeda: sebelum melangkah dan selama menyeberang.
+73|Tim menyalahkan waktu persiapan. Temuan apa yang menunjukkan bahwa persiapan bukan masalahnya?
+74|Memutar kereta bayi terjadi sebelum atau sesudah mulai menyeberang?
+75|Pilih simpulan yang hanya berbicara tentang tempat dan orang yang diamati.
+76|Teks A memakai peti kosong sebagai tanda keberhasilan. Apa keberatan Teks B terhadap tanda itu?
+77|Cari kapan petani menerima salinan pesanan, sebelum dan sesudah perubahan.
+78|Baca tiga kemungkinan nasib hasil panen yang disebut di Teks B.
+79|Keberatan Teks B adalah peti kosong tidak menjelaskan nasib isinya. Catatan mana yang menjelaskannya?
+80|Cari pernyataan yang tidak ditolak Teks B, walaupun Teks B menambahkan kemungkinan lain.
+81|Bukti penjualan menghapus kemungkinan lain yang mana?
+82|Bandingkan sikap Hana terhadap kawat di awal dan di akhir cerita.
+83|Kawat menghadap dinding berarti tidak terlihat. Mengapa ia tidak ingin orang melihatnya?
+84|Tanda pensil menunjukkan tinggi badan seorang anak. Apa hubungannya dengan lamanya waktu?
+85|Label pertama berhenti pada pembuatan mangkuk. Bagian kisah mana yang belum ditulis?
+86|Perhatikan cara bibi berbicara: panjang dan emosional, atau singkat dan apa adanya?
+87|Cari tindakan yang membalik keputusan awal untuk menyembunyikan kawat.
+88|Yang berubah lebih dahulu adalah cara mencatat. Apa akibatnya bagi tanggal yang tercatat?
+89|Jika tidak ada yang mendengarkan pada awal musim, apakah suara burung akan tercatat?
+90|Perhatikan kata “earliest recorded”. Angka itu membandingkan catatan yang mana?
+91|Tanyakan apa yang disamakan ketika hanya tanggal dan tempat yang sama dipakai.
+92|Perbandingan yang lebih adil memperkuat dugaan, tetapi apakah sudah membuktikan penyebabnya?
+93|Cari kata benda jamak yang dibahas pada kalimat sebelumnya.
+94|Kedua kelompok sama baiknya pada rute biasa. Kapan perbedaannya muncul?
+95|Cari hal yang ada pada kedua lembar petunjuk, bukan hanya pada denah.
+96|Denah memperlihatkan letak tempat satu sama lain. Apa gunanya ketika satu jalan ditutup?
+97|Siswa yang datang lebih awal mungkin berbeda dari yang terlambat. Apa akibatnya bila tidak diselang-seling?
+98|Pesertanya siswa baru. Apa yang mungkin sudah dimiliki staf lama?
+99|Keadaan apa yang membuat perbedaan kedua kelompok terlihat?
+100|Bagi jumlah kemasan dengan jumlah perbaikan untuk setiap penawaran.
+101|Pelanggan dan pemilik menilai dengan tujuan berbeda. Angka apa yang lebih besar pada L?
+102|Periksa setiap pertanyaan: apakah angka yang diperlukan ada di teks? Perhatikan uang.
+103|Ukuran pemilik adalah bahan yang dipakai dibagi hasil kerja. Cari bentuk “per” yang sama.
+104|Kata itu muncul ketika teks membahas dasar untuk memilih penawaran.
+105|Setiap penawaran dijalankan pada minggu yang berbeda. Apa lagi yang mungkin berbeda antarminggu?
+2290|Data hanya berasal dari titik yang diukur. Pilih simpulan yang tidak melampaui titik itu.
+2291|Bandingkan sisi jalan yang diukur di Anggrek dan di Kenanga.
+2292|Alat yang tepat masih bisa ditempatkan di titik yang kurang mewakili. Apa yang dipisahkan penulis?
+2293|Angka dari beberapa titik dipakai untuk menggambarkan apa?
+2294|Relawan khawatir satu sisi terlewat. Temuan apa yang menunjukkan bahwa sisi itu memang penting?
+2295|Bandingkan arti obeng di awal dengan kursi di akhir.
+2296|Jika ponsel sudah memberi waktu, mengapa Ayah masih menoleh ke jam?
+2297|Apa yang terjadi setelah kursi itu tersedia dan Ayah duduk?
+2298|Pelanggan datang untuk mendengar bunyi itu. Apa yang dijelaskannya tentang perasaan Ayah?
+2299|Susun tindakan Lila menurut urutannya: mengambil obeng, menahan diri, lalu apa?
+2300|Perhatikan perubahan katalog dan rak. Apa akibatnya bagi siswa yang mencari buku?
+2301|Pinjaman di meja naik, tetapi bagaimana dengan buku di tempat lain?
+2302|Meja pamer memperlihatkan sampul dan isi. Siapa yang memilih buku dengan cara itu?
+2303|Hitung berapa hal yang berubah pada waktu yang sama.
+2304|Pertanyaannya tentang jumlah keseluruhan. Data harus mencakup meja dan apa lagi, serta kapan?
+2305|Hitung hasil total dan hasil per tanaman untuk setiap petak. Apakah urutannya sama?
+2306|Pesanan membutuhkan kilogram yang benar-benar ada. Jumlahkan hasil kedua petak.
+2307|Dari mana angka 30 berasal? Hitung hasil per tanaman di petak kedua.
+2308|Tanaman di dekat air mungkin tumbuh lebih baik. Apa artinya bagi penjelasan tentang tata tanam?
+2309|Guru tidak memihak satu ukuran. Apa yang ia tanyakan sebelum memilih?
+2310|Pengelola membahas isi tulisan. Penjaga membahas siapa yang membacanya. Rumuskan bedanya.
+2311|Petunjuknya sama, tetapi pembacanya berbeda. Apa yang sudah diketahui pedagang lama?
+2312|Sebelum mengikuti arah, apa yang harus diketahui seseorang tentang dirinya di denah?
+2313|Yang tercatat adalah jumlah pertanyaan. Hindari simpulan tentang semua pengunjung.
+2314|Penjaga ingin informasi tetap benar dan bisa dipakai pendatang baru. Cari contoh yang memenuhi keduanya.
+2315|Periksa tanggal kedua foto. Apakah urutannya sesuai dengan kesan dari judul?
+2316|Bandingkan pertanyaan lama dan baru. Mana yang langsung menganggap ada kemunduran?
+2317|Tren memerlukan pengamatan berulang, tempat tetap, dan cara mengukur yang sama.
+2318|Foto hanya menunjukkan tampilan pada dua saat. Hindari klaim tentang penyebab.
+2319|Tanggal dan cuaca bukan bagian dari gambarnya. Apa yang ditambahkannya bagi pembaca?
+2320|Yang dipugar adalah bangunan lama. Apa yang dijaga ketika bangunan seperti itu diperbaiki?
+2321|Bandingkan hal yang diperhatikan orang dengan hal yang disebut sesudah “padahal”.
+2322|Cari bentuk fisik pada kalimat (3) yang bisa disebut lekukan.
+2323|Uji setiap pilihan dengan kalimat “ambang pintu, daun jendela, dan kusen adalah …”.
+2324|Cari hal yang dihubungkan oleh semua kalimat: label, ruang sempit, dan arti kata “lokal”.
+2325|Ruang pada label sempit. Apa yang harus dilakukan pada informasinya?
+2326|Perhatikan daftar desa, kabupaten, dan negara. Apa yang ditunjukkan daftar itu tentang batas “lokal”?
+2327|Kalimat (3) menuntut kecermatan memilih kata. Apa peran contoh pada kalimat (4)?
+2328|Baca kalimat (2) dan (3). Apa yang sengaja dibuat tidak sama dengan kenyataan?
+2329|Pembuat peta memilih informasi tertentu. Agar pembaca melakukan apa terhadapnya?
+2330|Peta jalur menunjukkan urutan. Cari gambar lain yang juga menunjukkan urutan.
+2331|Apakah jarak pada gambar dibuat sesuai ukuran sebenarnya?
+2332|Jika diam memiliki banyak alasan, seberapa kuat tafsir “diam berarti setuju”?
+2333|Lihat dua anggota yang sama-sama diam. Apa yang membedakan mereka?
+2334|Ruang di sini bukan tempat. Apa yang diharapkan pemimpin rapat dari peserta?
+2335|Penulis memberi beberapa penjelasan lain untuk diam. Apakah itu mendukung atau meragukan tafsirnya?
+2336|Perhatikan posisi penonton pada setiap kalimat.
+2337|Cari kata “gerak” pada kalimat sebelumnya. Gerak siapa?
+2338|Pertunjukannya sama, tetapi yang terlihat berbeda. Apa penyebabnya?
+2339|Imbuhan per-…-an di sini menyatakan proses. Proses apa yang dilakukan penonton?
+2340|Temukan akhir anak kalimat waktu, sebelum subjek induk kalimat.
+2341|“Agar” dan “supaya” bermakna sama. Periksa juga apakah “memastikan” masih memerlukan keduanya.
+2342|Kalimat (4) menyebut komunikasi antarpetugas. Cari kalimat yang menunjukkan cara melakukannya.
+2343|Apa yang diperiksa dari tribun jauh? Judul perlu menyebut kegiatan dan bendanya.
+2344|Cari kalimat yang tidak berkaitan dengan permintaan, pendataan, atau penempatan bangku.
+2345|Pastikan yang meminta tetap warga dan yang mendata tetap pengelola.
+2346|“Titik” di sini adalah tempat memasang bangku, bukan tanda baca.
+2347|“Ada pula” menambahkan contoh. Contoh serupa apa yang harus ada sebelumnya?
+2348|“di” sebelum tempat dipisah, sedangkan “di-” sebelum kata kerja digabung. Periksa keduanya.
+2349|Letakkan panitia di depan, ganti di- menjadi me-, dan pertahankan penerimanya.
+2350|Kehilangan belum tentu terjadi. Cari kata yang menyatakan pengandaian.
+2351|Cari kalimat yang menyebut kedua sumber, siapa yang memeriksa, dan tujuannya.
+2352|Dua bagian itu bisa berdiri sendiri dan tidak dihubungkan kata penghubung. Tanda apa yang lebih kuat dari koma?
+2353|Buang keterangan tempat dan rincian. Tanyakan apa yang dikenai tindakan dan apa tindakannya.
+2354|Dua unsur sebelumnya adalah kata kerja aktif. Lanjutkan dengan bentuk yang sama.
+2355|Kata dasarnya “aktif”. Perhatikan huruf yang berubah ketika mendapat akhiran.
+2356|Teks memuat masalah papan, permintaan rancangan, dan penilaiannya. Judul mana yang mencakup semuanya?
+2357|Hubungannya akibat. Jika memakai penghubung antarkalimat, tanda baca sebelum dan sesudahnya ikut berubah.
+2358|Kriterianya mudah dibaca. Bagaimana cara mengujinya secara nyata dan adil?
+2359|Subjek harus menyebut bagian yang benar-benar memudar. Akibatnya bagi pembaca tetap dipertahankan.
+2400|Anggapan itu hanya melihat jumlah penutur. Apa yang terjadi pada ruang pemakaiannya?
+2401|Tamu datang sesekali. Seberapa sering bahasa itu dipakai di tempat asalnya?
+2402|Kalimat (2) menyebut gagasan umum. Apa yang ditambahkan kalimat (3) padanya?
+2403|Bayangkan memakai peta seperti itu di kota asing. Siapa yang paling kesulitan?
+2404|Kedua ungkapan muncul setelah pernyataan umum pada kalimat (1). Apakah takarannya jelas?
+2405|Sebelum resep dicatat, apa yang harus dilakukan orang yang bingung?
+2406|Perhatikan kata “namun”. Masalah sudah selesai, tetapi apa yang ikut terjadi?
+2407|Ganti kata itu dalam frasa “serupa peta” dan rasakan apakah artinya masih membandingkan.
+2408|Lihat kalimat (4). Apa yang dihitung atau dicatat di sana?
+2409|Cahaya remang tidak gelap dan tidak terang. Hubungkan dengan keyakinan terhadap keberhasilan itu.
+2410|Kalimat (2) memuat kesan baik. Apakah kalimat (3) mendukung atau membaliknya?
+2411|Anggapan apa yang diperiksa dari kalimat pertama sampai terakhir?
+2412|Lepaskan imbuhannya: kata dasarnya “gagal”. Apakah hasilnya pelaku, tempat, atau keadaan?
+2413|Warga tidak menandai bangunan, tetapi hal lain. Kata apa yang menyatakan penggantian?
+2414|Penulis menyebut kekurangan peta, lalu apa yang ia tonjolkan pada akhir teks?
+2415|Benda mati tidak berbicara. Apa yang dapat diketahui orang dari hilangnya bunyi?
+2416|Tandai yang tidak bisa dan yang bisa dilakukan peta sebelum dan sesudah “akan tetapi”.
+2417|Kalimat (5) menghubungkan kesunyian dengan pabrik dan sumur. Apa yang terjadi pada keduanya?
+2418|Buat kalimat “bor adalah alat untuk …”, lalu uji pada setiap pasangan dengan urutan yang sama.
+2419|Baca kata sesudahnya, yaitu “merawat”. Apakah maksudnya benda atau sikap?
+2420|Tanyakan “mengapa?” pada kalimat (3). Apakah kalimat (2) menjawabnya?
+2421|Benda apa yang dibahas pada kalimat (2) dan bisa dipinjam?
+2422|Lihat tuntutan pada kalimat (4) dan (5). Pilih pernyataan yang tidak memakai kata berlebihan.
+2423|Foto banyak, tetapi apakah ingatan otomatis bertambah? Cari kata yang bermakna “dengan sendirinya”.
+2424|Surat tanpa alamat ada, tetapi sampai kepada siapa?
+2425|Kalimat (3) menyebut masalah. Apa hubungan kebiasaan keluarga dengan masalah itu?
+2426|Untuk memilih dua belas foto, apa yang harus dilakukan keluarga terlebih dahulu?
+2427|Kalimat (1) menyebut ribuan foto. Hal apa yang ditekankan?
+2428|Racun jamur berasal dari alam. Anggapan apa yang dibantahnya?
+2429|Dua contoh berlawanan mendukung satu simpulan tentang label “alami”. Apa simpulannya?
+2430|Bandingkan contoh pada kalimat (3) dan (4). Apakah arahnya sama?
+2431|Vitamin dari buah dan dari pabrik dibandingkan bentuknya. Apa yang sama dan apa yang berbeda?
+2432|Kapan lelucon disebut “hidup”? Lihat juga ungkapan tentang tawa pada kalimat (5).
+2433|Cari tindakan sebagian penerjemah pada kalimat (4).
+2434|Penulis menciptakan naskah. Cari pasangan pencipta dan ciptaannya, bukan pembawa karya.
+2435|Pada kalimat (5), ada yang diselamatkan dan ada yang dikorbankan.
+2436|Kata ini dipertentangkan dengan “pelanggaran”. Jejak dianggap memberi apa kepada pengelola?
+2437|Rumput tidak berbicara. Apa yang tampak pada rumput yang sering diinjak?
+2438|Pengelola menunggu jejak sebelum membangun. Kemungkinan mana pada kalimat (3) yang sesuai?
+2439|Apa kegunaan yang sama dari trotoar, lorong, dan gang?
+2440|Pilih satu bentuk kata kerja untuk ketiga rincian, misalnya semuanya aktif.
+2441|Tanyakan apakah kalimat (4) terjadi karena kalimat sebelumnya atau bertentangan dengannya.
+2442|Temukan akhir anak kalimat “Setelah …”, sebelum pelaku pada induk kalimat.
+2443|Topiknya kebun yang dikelola siswa. Kalimat mana yang membahas hal di luar kebun?
+2444|“Para” sudah berarti banyak. Cari bentuk tanpa penanda jamak kedua.
+2445|Kalimat (5) membandingkan catatan. Apa kegunaan perbandingan itu?
+2446|Judul harus mencakup tempat dan siapa yang mengurusnya, bukan satu rincian.
+2447|Kata ini serapan dari bahasa Arab. Ingat ejaannya di KBBI, bukan bunyi yang biasa diucapkan.
+2448|Kata dasarnya “periksa”, sebuah kata kerja. Apakah di- di sini menunjukkan tempat?
+2449|Cari tiga unsur dengan pola yang sama: ke-…-an diikuti kata benda.
+2450|Kemiripan dua naskah baru diketahui sesudah kegiatan apa?
+2451|Naskah terbaik dipilih setelah naskah mirip dikeluarkan dan sebelum pengumuman.
+2452|Siapa yang mengumumkan? Letakkan pelaku itu di depan kata kerja me-.
+2453|“Akibatnya” menunjukkan hubungan sebab dan akibat. Kata hubung apa yang sesuai di dalam satu kalimat?
+2454|Unsur pertama diawali kata kerja “memperpendek”. Unsur kedua perlu diawali apa?
+2455|Kalimat awal berisi hambatan, kalimat akhir berisi penyelesaian. Cari yang memuat keduanya.
+2456|Kata itu menunjukkan urutan. Cari kata lain yang bermakna sesudah itu.
+2457|Penutup yang baik kembali ke masalah pada kalimat (3). Bagaimana keadaannya sekarang?
+2458|Kata dasarnya diawali k dan diikuti huruf vokal. Apa yang terjadi pada k setelah me-?
+2459|“Dikurangi” sudah bermakna dibuat lebih kecil. Bagian mana yang mengulangnya?
+2460|Ungkapan penghubung antarkalimat di awal kalimat diikuti tanda apa?
+2461|Dua kata itu sama-sama menyatakan pertentangan. Mana yang cukup berdiri sendiri?
+2462|Nelayan memakai dua sumber informasi. Judul perlu mencakup keduanya.
+2463|Bagian awal kalimat (5) adalah ungkapan penghubung. Koma diletakkan tepat sesudahnya.
+2464|“Catatan mingguan itu” harus muncul setelah pencatatan disebut dan sebelum isinya dibahas.
+2465|Dusun dikunjungi satu demi satu. Cari kata yang menyatakan urutan giliran.
+2466|Hilangkan kata depan yang mengaburkan subjek. Siapa yang harus menunjukkan kartu?
+2467|Lihat kalimat (3). Hal apa yang dicatat setiap pekan?
+2468|Bubur tidak melakukan tindakan, tetapi dikenai tindakan. Bentuk kata kerja apa yang sesuai?
+2469|“Mula-mula” menandai langkah pertama. Mana yang harus terjadi sebelum kertas direndam?
+2470|Uji setiap “di”: apakah menunjukkan tempat atau membentuk kata kerja pasif?
+2471|Teks menjelaskan urutan dari kertas bekas sampai lembaran baru.
+2472|Kata “tidak” memiliki pasangan tetap. Kata apa yang biasa mengikutinya?
+2473|Siapa pada kalimat sebelumnya yang memberi arahan dan pantas disebut dengan hormat?
+2474|Cari yang mencakup biaya, latihan, dan jumlah anggota sekaligus.
+2475|Hitung selisih anggota awal dan akhir. Bedakan “bertambah” dan “menjadi”.
+2476|Kata “juga” menunjukkan bahwa kedua syarat berlaku bersama.
+2477|Pengumuman mencari calon pemandu. Pertanyaan mana yang mengajak pembaca mendaftar?
+2478|Cari kalimat yang merujuk pada dua syarat dan mengantar ke cara mendaftar.
+2479|“Adalah” dan “merupakan” berfungsi sama. Pakai salah satu saja.
+2480|Angin laut muncul dari selisih suhu darat dan laut. Keadaan mana yang mengecilkan selisih itu?
+2481|Kalimat pertama menyebut perbedaan. Apakah kalimat kedua memberi contoh, alasan, atau akibat?
+2482|Misalkan pendapatan per malam semula 100. Hitung total sepekan sebelum dan sesudah perubahan.
+2483|Yang satu menilai per malam, yang lain menghitung banyak malam. Apa yang berbeda dari cara mereka menilai?
+2484|Cari daftar penyebab lain sesudah kata “namun”.
+2485|Serangga bisa menyerang satu pohon saja. Apa yang tampak bila banyak pohon dibandingkan?
+2486|Jika hampir semua pohon sama, penyebabnya khusus satu pohon atau berlaku luas?
+2487|Sebelum “namun”, penulis menyebut kekeringan. Apa yang diingatkannya sesudah itu?
+2488|Tekanan rendah menurunkan titik didih. Balikkan hubungan itu untuk tekanan tinggi.
+2489|Suhu air mendidih di gunung lebih rendah dan tidak naik oleh api besar. Apa lagi yang bisa ditambah?
+2490|Bandingkan suhu mendidih di pegunungan dan di permukaan laut.
+2491|Penulis menyebut cara yang tampak masuk akal. Apakah cara itu berhasil?
+2492|Bakteri yang peka dipertentangkan dengan yang bertahan. Apa yang terjadi padanya setelah diberi obat?
+2493|Ikuti prosesnya: ada yang mati, ada yang bertahan, lalu siapa yang berkembang biak?
+2494|Seleksi mengubah susunan, bukan hanya jumlah. Data apa yang menunjukkan bagian tahan obat membesar?
+2495|Cari pernyataan yang dibantah bacaan. Perhatikan siapa yang disebut mengalami perubahan.
+2496|Di mana pejalan kaki berada, dan apa yang mereka rasakan: permukaan atau udara?
+2497|Bandingkan kata “sangat” dengan angka penurunan suhu udara di jalan.
+2498|Penguapan memerlukan air. Tempat mana yang menyediakan tanah basah dan tumbuhan?
+2499|“Kedua ukuran” merujuk pada dua macam suhu. Apakah perubahannya sama?
+2500|Bandingkan kedua uji: musik berbeda, waktu berbeda, dan apa lagi?
+2501|Hanya musik yang boleh berbeda. Periksa daftar, waktu, dan cara membagi siswa.
+2502|Tiga hal berubah bersamaan. Pilih pernyataan yang hanya melaporkan hasilnya.
+2503|Bedakan hal yang diukur dari hal yang harus disamakan sebelum pengukuran.
+2504|Cari penjelasan yang mengikuti istilah itu. Apakah yang dihitung uang atau barang?
+2505|Bagi setiap kenaikan dengan nilai awalnya, bukan nilai akhirnya.
+2506|Semula upah cukup untuk berapa paket? Kalikan banyak paket itu dengan harga baru.
+2507|Bandingkan kenaikan upah dengan kenaikan harga. Mana yang lebih cepat?
+2508|Kapal apa yang ditangani pedagang itu, dan kapal apa yang tidak ia catat?
+2509|Jendela membatasi yang bisa dilihat seseorang dari dalam. Terapkan pada penulis catatan.
+2510|Cari sumber yang mencakup semua kapal, bukan sebagian saja.
+2511|Bandingkan luas bukti dengan luas simpulan siswa.
+2512|Dari mana angka 70 persen berasal, dan apa yang diklaim pejabat?
+2513|Klaimnya tentang sampah. Ukuran mana yang paling langsung?
+2514|Jika kantong belanja tidak ada, warga memakai apa untuk membuang sampah?
+2515|Swalayan mana yang memberikan data? Batasi simpulan pada tempat itu.
+2516|Baca ucapan warga. Bagaimana perasaan mereka tentang kerja itu setelah dibayar?
+2517|Perhatikan kata “tidak pernah”, lalu hitung berapa kasus yang diamati.
+2518|Guru tidak menolak semua imbalan. Apa yang menurutnya perlu diperhatikan?
+2519|Uang sudah dihapus, tetapi peserta belum kembali. Apa yang belum pulih?
+2520|Pertanyaan “mengapa” menganggap sesuatu sudah terjadi. Apa itu?
+2521|Judul mengatakan remaja pergi. Data mana yang menunjukkan mereka masih datang?
+2522|Penulis meneruskan penurunan lima tahun ke masa depan. Apa yang harus tetap sama?
+2523|Data menunjukkan peralihan ke buku digital dan ruang belajar. Judul harus netral terhadap itu.
+2524|Barang lain dicoret karena sudah dibeli. Apa arti lingkaran pada barang yang tidak dicoret?
+2525|Dua cangkir berarti untuk dua orang. Apa yang baru dipahami Raya sebelum menyeduh?
+2526|Bandingkan barang yang dicoret dan yang tidak. Mana yang didahulukan?
+2527|Ingat pertanyaan Raya dahulu, lalu lihat tindakannya setelah membaca daftar.
+2528|Kapan ia berhenti menyapu, dan apa yang ia katakan setelah bus lewat?
+2529|Halaman sudah bersih. Jadi, apa yang sebenarnya ia lewati dengan menyapu?
+2530|Ada dua kursi, tetapi hanya satu yang bersih. Apa artinya tentang kursi lainnya?
+2531|Tetangga hanya melihat perbuatannya. Informasi apa yang belum mereka ketahui?
+2532|Bandingkan nada ucapannya dengan yang dilakukan tangannya dan langkahnya.
+2533|Cari bagian ketika janjinya berbeda dari yang ia lakukan sesudahnya.
+2534|Mereka memilih membicarakan hal-hal kecil. Hal apa yang tidak ingin mereka sentuh?
+2535|Tanpa tiket, adiknya tidak bisa berangkat. Apa artinya bila Kakak masih memegangnya?
+2536|Mengapa ia membeli peta pada awalnya, dan ke mana ia pergi pada akhirnya?
+2537|Tersesat biasanya buruk. Apa hal baik yang ditemukan tokoh ketika keluar dari rute biasa?
+2538|Ia tinggal enam tahun di sana. Tempat mana saja yang selama ini ia lewati?
+2539|Cari kalimat yang memuat “lebih karena”.
+2540|Orang datang, mencari sesuatu di pintu, lalu pergi. Hindari jawaban yang memakai kata terlalu kuat.
+2541|Jumlah kunjungan pagi turun dahulu. Apa yang terjadi setelah papan dipasang lagi?
+2542|Festival terjadi pada waktu yang sama dengan kenaikan. Apa pengaruhnya pada penjelasan tentang papan?
+2543|Teks memuat contoh yang merugikan dan yang membantu. Gagasan utamanya harus mencakup keduanya.
+2544|Baca kalimat kedua. Bagian bunga apa yang tidak tersentuh?
+2545|Nektar berkurang. Apa yang harus dilakukan lebah untuk mendapat cukup makanan?
+2546|“In some …” berpasangan dengan “in others”. Kata benda apa yang dihilangkan?
+2547|Nama “robbing” terdengar buruk. Apakah akibatnya selalu begitu?
+2548|Hitung kenaikannya, lalu bagi dengan jumlah pada bulan Mei.
+2549|Kurangi jumlah seluruh pinjaman Juni dengan yang terjadi setelah pukul tujuh malam.
+2550|Bandingkan besar kenaikan dengan jumlah pinjaman pada jam tambahan.
+2551|Apakah pustakawan mengatakan lebih dari yang ditunjukkan catatan waktu?
+2552|Coba temukan jawaban setiap pilihan di teks. Perhatikan tahunnya.
+2553|Baca tulisan pada kartu dan perhatikan apakah radionya benar-benar rusak.
+2554|Dahulu ia selalu membawa radio. Apa yang ia bawa pada Jumat berikutnya?
+2555|Ungkapan itu diucapkan saat barang dikembalikan kepada pelanggan. Charge berkaitan dengan apa?
+2556|Perhatikan kebaikan tukang radio dan kopi pada akhir cerita. Suasananya dingin atau ramah?
+2557|Cari bukti bahwa Tomas datang walaupun tidak memiliki alasan perbaikan.
+2558|Cari hal tentang lampu baru yang disebut kedua teks tanpa dibantah.
+2559|Teks A menyukai lampu yang bagaimana? Bandingkan dengan saran Teks B.
+2560|Teks B meragukan satu hal, lalu mengusulkan hal lain.
+2561|Petugas datang untuk memperbaiki. Apa yang mereka cari?
+2562|Teks B setuju listrik bisa dihemat, tetapi dengan lampu seperti apa?
+2563|Bagaimana karyawan masuk ke kelompok yang mendapat tanaman?
+2564|Jika peserta tidak memilih sendiri, apa yang menjadi seimbang di antara kedua kelompok?
+2565|Tanpa ukuran awal, hal apa yang tidak bisa diketahui?
+2566|Lihat karyawan yang disebut pada kalimat sebelumnya.
+2567|Pilih yang hanya melaporkan perbedaan, tanpa menyatakan penyebabnya.
+2568|Akar menghalangi aliran. Apa yang terjadi pada lumpur bila air melambat?
+2569|Bibit perlu waktu dan tempat yang cocok. Apa artinya bagi perlindungan pantai?
+2570|Tanah harus cocok untuk pohon muda. Cari kata yang bermakna cocok.
+2571|Ringkasan harus memuat manfaat mangrove dan syarat pemulihannya.
+2572|Rak kosong adalah masalah. Bagaimana Ines menyampaikannya?
+2573|Bandingkan pemberitahuan pesaing dengan pesan Ines. Mengapa keduanya diletakkan berdampingan?
+2574|Reason to come back berkaitan dengan keinginan pelanggan untuk melakukan apa?
+2575|Penulis mengatakan hanya pesan Ines yang berhasil. Penilaiannya positif atau negatif?
+2576|Lagu diibaratkan rute. Kesalahan apa di jalan yang sepadan dengan nada yang salah?
+2577|Baca kalimat terakhir. Dari mana latihan sebaiknya dimulai?
+2578|Bagian-bagian yang dikenal bergabung menjadi lebih panjang. Kata benda apa yang cocok?
+2579|Ketika salah, bagaimana pemain berpengalaman bisa masuk kembali ke lagu?
+2602|Cocokkan pernyataan 1 dengan kalimat (2), pernyataan 2 dengan (5), dan pernyataan 3 dengan (4).
+2603|Cari ungkapan yang memakai nama bagian tubuh untuk menggambarkan pentingnya jembatan.
+2604|“Pembangunan” berarti proses membangun. Cari kata pe-…-an lain yang bisa diartikan “proses …”.
+2605|Uraikan kalimat (4): keterangan waktu, pelaku, tindakan, benda, lalu cara. Cocokkan urutannya.
+2606|Tentukan arti setiap kata dari contoh, lalu ikuti urutan benda, sifat, dan penunjuk.
+2607|Bandingkan dua contoh yang sama-sama memuat arti “besar”, lalu lihat posisi kata sifatnya.
+2608|Buat kalimat “termometer adalah alat untuk mengukur …”, lalu uji pada setiap pasangan.
+2609|Uji pernyataan 1 dengan “… adalah jenis …”, dan pernyataan 2 dari sisi kedua orang yang terlibat.
+2610|“Tidak semua menolak” berarti sedikitnya ada berapa pedagang yang tidak menolak?
+2611|Topiknya layanan perpustakaan keliling di desa. Cari kalimat yang membahas hal lain.
+2612|Kalimat (5) meniadakan sesuatu dan kalimat (6) menyebut gantinya. Hubungan apa yang cocok?
+2613|Judul harus mencakup kedatangan, tempat, dan aturan peminjaman.
+2614|Periksa kata yang sering salah ditulis dengan huruf e, padahal bentuk bakunya memakai i.
+2615|Cari koma yang diletakkan tepat sebelum anak kalimat “bahwa”.
+2616|Bayangkan perjalanan kopi dari kebun sampai kemasan. Langkah mana yang pertama?
+2617|Tempat dan arah ditulis terpisah, sedangkan awalan kata kerja digabung. Terapkan pada ketiganya.
+2618|Cari makna yang dinyatakan dua kali pada setiap kalimat.
+2619|Hujan berkurang, tetapi penjualan payung naik. Apakah itu sesuai dengan dugaan?
+2644|Baca dua titik pada hari ke-8 dan kurangkan. Untuk pernyataan lain, lihat jumlah air dan tanaman yang rebah.
+2645|Hitung pertambahan tinggi Kelompok G pada setiap selang hari, lalu selisih kedua kelompok.
+2646|Cari temuan yang menunjukkan hal lain selain cahaya juga berbeda.
+2647|Definisinya ditulis tepat setelah kata “yaitu”.
+2648|Baca persentase sepeda pada survei kedua, lalu kalikan dengan jumlah peserta survei itu.
+2649|Ubah persentase angkutan umum menjadi jumlah siswa pada kedua survei sebelum membandingkan.
+2650|Cari hal lain yang terjadi pada tahun yang sama dan bisa mendorong siswa bersepeda.
+2651|Orang yang berhemat memberi sedikit. Lihat apa yang dibawa pulang ayah.
+2652|Perhatikan gambaran tangan, bau, dan raut wajah ayah.
+2653|Cari tanggal kedua status itu pada tabel, lalu kurangkan.
+2654|Baca kolom status dari atas ke bawah, dan kalikan gempa 9 Mei dengan dua.
+2655|Lihat status pada 15 Mei, lalu cari aturan untuk status itu.
+2656|Bagi berat sampah dengan jumlah relawan untuk setiap pantai.
+2657|Bandingkan jam kerja, hitung berat per orang, lalu jumlahkan ketiga berat.
+2658|Kardus basah menjadi lebih berat. Apa akibatnya bila sampah dinilai dari beratnya?
+2659|Cari kebutuhan siswa yang diakui kedua penulis, walaupun mereka berbeda tentang jam mulai.
+2660|Cari kata “my students” di Teks B, dan teks mana yang membahas kendaraan.
+2661|Penulis Teks B menerima masalahnya. Apa yang ia persoalkan dari usulannya?
+2662|Rasa takut dan kenyataan saling berlawanan. Cari penghubung pertentangan yang diikuti klausa.
+2663|Kelelawar memakan serangga, jadi kebutuhan bahan kimia berkurang. Perhatikan apakah bendanya bisa dihitung.
+2664|Sesudah rumpang ada “visitors to stay”. Kata kerja mana yang memakai pola orang + to?
+2665|Jumlahkan seluruh pengunjung, lalu bandingkan dengan Sabtu ditambah Minggu.
+2666|Hitung setengah dari angka Jumat, bandingkan hari kerja, dan ingat batas data satu minggu.`.split('\n').map(line => { const cut = line.indexOf('|'); return [Number(line.slice(0, cut)), line.slice(cut + 1)]; }));
+
 const LEVELS = { 1: 'Dasar', 2: 'Menengah', 3: 'Lanjut' };
 
 /** Data petunjuk untuk satu soal: { level, steps: [teks1, teks2, teks3 | null] }. */
@@ -134,7 +536,8 @@ function conceptHints(id) {
 
 /** Petunjuk konsep, disesuaikan untuk soal benar/salah dan soal nomor kalimat yang tidak punya pilihan untuk disingkirkan. */
 function hintsFor(id) {
-  const item = BANK[id], { level, steps } = conceptHints(id);
+  const item = BANK[id], { level, steps } = conceptHints(id), own = QUESTION_HINTS.get(id);
+  if (own) steps[1] = own;
   if (!item.tf && !item.numeric) return { level, steps };
   let [one, two, three] = steps;
   if (item.clue) three = item.clue;

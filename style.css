@@ -66,3 +66,10 @@ footer{width:min(1180px,94%);margin:0 auto 32px;padding-top:18px;border-top:1px 
 .tf{border:1px solid var(--line);border-radius:10px;margin:0 0 8px;padding:0;list-style:none;counter-reset:tf}.tf li{counter-increment:tf;display:flex;gap:14px;align-items:center;justify-content:space-between;padding:12px 14px;border-bottom:1px solid var(--line);line-height:1.5}.tf li:last-child{border:0}.tf p{margin:0;flex:1;line-height:1.5}.tf p:before{content:counter(tf) ". ";color:var(--mut)}
 .tf .pair{display:flex;gap:6px;flex-shrink:0}.tf button{padding:9px 13px;min-height:44px}.tf button:disabled{opacity:1}.tf button.off:disabled{opacity:.5}.tf .selected{background:#deeee0;border-color:#58937a}.tf .right{background:#deeee0;border-color:#2f7a57}.tf .wrong{background:#fbe9e4;border-color:#b4553c}
 @media(max-width:720px){.tf li{flex-direction:column;align-items:stretch;gap:9px}.tf .pair button{flex:1}.fig{padding:12px}}
+
+/* Jumlah soal, petunjuk, dan konsep */
+.counts{display:flex;flex-wrap:wrap;gap:8px;align-items:end;margin:0 0 16px}.counts label{display:grid;gap:5px;font-size:14px;color:var(--mut)}.counts .field{width:170px}.counts .here{background:var(--pine);border-color:var(--pine);color:#fff}
+.hints{border:1px solid var(--line);border-radius:10px;padding:14px 16px;background:#f8faf5}.hints .split{margin-bottom:8px}
+.concept{padding:0 16px}.concept summary{padding:14px 0;line-height:1.4}.concept summary span{margin-left:10px}.concept[open]{padding-bottom:16px;border-color:#58937a}.concept p{max-width:75ch}.concept .formula{font-size:17px;margin:0 0 12px}
+.card .btn{margin-top:auto}#daftar-konsep .card p{margin:0}
+@media(max-width:1180px){.head{flex-wrap:wrap;gap:0 16px;padding:10px 0 0}.head nav{order:3;width:100%;gap:20px}}@media(max-width:720px){.head nav{grid-template-columns:repeat(3,auto);gap:0 10px}.head nav a{min-height:40px;padding:8px 0}.counts button{flex:1 1 28%}}

@@ -11,7 +11,7 @@ let storageFailed = false, storeNotice = '';
 const isObj = o => !!o && typeof o === 'object' && !Array.isArray(o);
 const validId = i => Number.isInteger(i) && i >= 0 && i < BANK.length;
 const validAnswer = a => typeof a === 'string' || (Number.isInteger(a) && a >= 0 && a < 5);
-const emptyDb = () => ({ history: [], seen: {}, miss: {}, marks: {}, notes: {}, settings: {}, learn: { done: {}, pos: {}, last: null }, cards: [], srs: {} });
+const emptyDb = () => ({ history: [], seen: {}, miss: {}, marks: {}, notes: {}, settings: {}, learn: { done: {}, pos: {}, known: {}, last: null }, cards: [], srs: {} });
 
 /** Merapikan data dari penyimpanan atau berkas cadangan. `dropped` menghitung bagian yang tidak terbaca. */
 function normalize(raw) {
@@ -46,7 +46,7 @@ function normalize(raw) {
   };
   const slug = /^[a-z0-9-]{1,60}$/, l = isObj(raw.learn) ? raw.learn : {}, num = v => Number.isFinite(v) && v >= 0;
   if (raw.learn != null && !isObj(raw.learn)) dropped++;
-  db.learn = { done: keyed(l.done, slug, num), pos: keyed(l.pos, slug, level), last: typeof l.last === 'string' && slug.test(l.last) ? l.last : null };
+  db.learn = { done: keyed(l.done, slug, num), pos: keyed(l.pos, slug, level), known: keyed(l.known, slug, num), last: typeof l.last === 'string' && slug.test(l.last) ? l.last : null };
   if (raw.cards != null && !Array.isArray(raw.cards)) dropped++;
   const ids = new Set();
   db.cards = (Array.isArray(raw.cards) ? raw.cards : []).flatMap(c => {
@@ -112,6 +112,7 @@ function download(name, text) {
   setTimeout(() => URL.revokeObjectURL(a.href), 10000);
 }
 
+// Penanda 'ruang-nalar' (nama lama) dipertahankan supaya cadangan lama dan baru tetap bisa saling dibaca.
 const backupText = () => JSON.stringify({ app: 'ruang-nalar', version: 2, savedAt: new Date().toISOString(), data: db });
 
 /** Membaca isi berkas cadangan. Melempar Error dengan pesan yang bisa ditampilkan. */
@@ -119,7 +120,7 @@ function parseBackup(text) {
   let raw;
   try { raw = JSON.parse(text); } catch { throw new Error('Berkas ini bukan cadangan yang valid.'); }
   const data = isObj(raw) && raw.app === 'ruang-nalar' ? raw.data : raw;
-  if (!isObj(data) || !Array.isArray(data.history)) throw new Error('Berkas ini tidak berisi progres Ruang Nalar.');
+  if (!isObj(data) || !Array.isArray(data.history)) throw new Error('Berkas ini tidak berisi progres UTBK Academy.');
   return normalize(data);
 }
 

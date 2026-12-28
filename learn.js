@@ -64,7 +64,7 @@ function lesson(id, focus) {
     + [() => blocks(l.body), () => l.examples.map(example).join(''), () => blocks(l.summary.map(s => '- ' + s)), quiz][step]()
     + '<div class="actions">' + (step ? button('Sebelumnya', 'lessonStep(' + js(id) + ',' + (step - 1) + ')') : '')
     + (step < 3 ? button('Berikutnya: ' + STEPS[step + 1], 'lessonStep(' + js(id) + ',' + (step + 1) + ')', 'primary') : button(isDone ? '✓ Selesai (batalkan)' : 'Tandai selesai', 'toggleLesson(' + js(id) + ')', isDone ? '' : 'primary', 'id="tandai" aria-pressed="' + isDone + '"')) + '</div></article>'
-    + '<div class="box after-lesson"><h3>Latihan untuk pelajaran ini</h3><p class="mut">' + fmt(n) + ' butir di bank soal memakai konsep dari pelajaran ini, termasuk variasi angka.</p><div class="actions">' + button('Latih 10 soal', "start('Pelajaran'," + js(id) + ')') + (after ? '<a class="btn" href="#belajar-' + after.id + '">Pelajaran berikutnya</a>' : '') + '</div></div>';
+    + '<div class="box after-lesson"><h3>Latihan untuk pelajaran ini</h3><p class="mut">' + fmt(n) + ' butir di bank soal memakai konsep dari pelajaran ini, termasuk variasi angka.</p><div class="actions">' + button('Latih ' + Math.min(n, practiceCount()) + ' soal', "start('Pelajaran'," + js(id) + ')') + (after ? '<a class="btn" href="#belajar-' + after.id + '">Pelajaran berikutnya</a>' : '') + '</div></div>';
   if (focus) document.getElementById(focus)?.focus({ preventScroll: true });
 }
 function lessonStep(id, step) { db.learn.pos[id] = step; db.learn.last = id; save(); lesson(id, 'isi'); window.scrollTo(0, 0); }
@@ -76,6 +76,54 @@ function toggleLesson(id) {
     say(db.learn.done[id] ? 'Pelajaran selesai. ' + lessonsDone() + ' dari ' + LESSONS.length + '.' : 'Tanda selesai dibatalkan.');
   });
   save(); lesson(id, 'tandai');
+}
+
+/* ---------- Konsep ---------- */
+const conceptById = new Map(CONCEPTS.map(c => [c.id, c]));
+const conceptOf = new Map(CONCEPTS.slice().reverse().flatMap(c => c.bank.map(b => [c.sub + '|' + b, c]))); // konsep pertama yang memuat topik itu
+const conceptLink = (sub, topic) => { const c = conceptOf.get(sub + '|' + topic); return c ? '<a href="#konsep-' + c.id + '">Buka konsep: ' + esc(c.name) + '</a>' : ''; };
+const conceptPool = c => ids.filter(i => BANK[i].sub === c.sub && c.bank.includes(BANK[i].concept));
+const knownIn = list => list.filter(c => db.learn.known[c.id]).length;
+const conceptView = { text: '' };
+function conceptCard(c, open) {
+  const known = !!db.learn.known[c.id], en = c.sub === 'LBE', n = c.bank.length && conceptPool(c).length;
+  const lessons = [...new Set(c.bank.map(b => lessonOf.get(c.sub + '|' + b)))].slice(0, 2);
+  return '<details class="concept" id="k-' + c.id + '"' + (open ? ' open' : '') + '><summary>' + esc(c.name) + '<span class="mut small" id="kt-' + c.id + '">' + (known ? '✓ Dikuasai' : '') + '</span></summary><p>' + esc(c.idea) + '</p>'
+    + (c.rule ? '<div class="formula">' + esc(c.rule) + '</div>' : '')
+    + '<p><b>Contoh.</b> ' + esc(c.example) + '</p><p><b>Hati-hati.</b> ' + esc(c.care) + '</p>'
+    + (lessons.length ? '<p class="small">' + lessons.map(l => '<a href="#belajar-' + l.id + '">Pelajari: ' + esc(l.title) + '</a>').join(' · ') + '</p>' : '')
+    + '<div class="actions">' + (n ? button('Latih ' + Math.min(n, practiceCount()) + ' soal', "start('Konsep'," + js(c.id) + ')', '', 'aria-label="Latih soal ' + esc(c.name) + '"') : '<span class="mut small">Belum ada soal khusus untuk konsep ini di bank soal.</span>')
+    + button(known ? '✓ Dikuasai (batalkan)' : 'Tandai dikuasai', 'toggleKnown(' + js(c.id) + ',this)', '', 'aria-pressed="' + known + '"') + '</div></details>';
+}
+/** where: kosong untuk semua subtes, kode subtes, atau id konsep yang langsung dibuka. */
+function concepts(where = '') {
+  const target = conceptById.get(where), sub = target ? target.sub : names[where] ? where : '';
+  if (target || !sub) conceptView.text = '';
+  const tab = (k, t) => '<a href="#konsep' + (k ? '-' + k : '') + '"' + (k === sub ? ' aria-current="page"' : '') + (k ? ' title="' + names[k] + '"' : '') + '>' + t + '</a>';
+  app.innerHTML = '<h1>Konsep</h1><p class="mut">' + CONCEPTS.length + ' konsep dasar, rumus, dan pola soal dari tujuh subtes. ' + '<span id="kuasai">' + knownIn(CONCEPTS) + '</span> sudah kamu tandai dikuasai.</p>'
+    + '<div class="tabs" role="navigation" aria-label="Subtes">' + tab('', 'Semua') + Object.keys(names).map(k => tab(k, k)).join('') + '</div>'
+    + '<div class="filters"><label>Cari konsep' + (sub ? ' di ' + names[sub] : '') + '<input type="search" id="cari-konsep" class="field" value="' + esc(conceptView.text) + '" placeholder="Misalnya: silogisme, koma, peluang" oninput="conceptView.text=this.value;showConcepts(\'' + sub + '\')"></label></div><div id="daftar-konsep"></div>'
+    + '<p class="mut small after">SNPMB menetapkan nama subtes, tetapi kami tidak menemukan daftar konsep rinci yang resmi. Daftar ini disusun dengan AI dan mencakup semua topik di bank soal serta materi dasar yang umum dipelajari untuk UTBK. <a href="#rumus">Buka lembar rumus dan cara cepat</a></p>';
+  showConcepts(sub, target?.id);
+  if (target) { const node = document.getElementById('k-' + target.id); node.scrollIntoView({ block: 'start' }); node.querySelector('summary').focus({ preventScroll: true }); }
+}
+function showConcepts(sub, open) {
+  const words = conceptView.text.toLowerCase().split(/\s+/).filter(Boolean), box = document.getElementById('daftar-konsep');
+  if (!sub && !words.length) {
+    box.innerHTML = '<div class="cards">' + Object.keys(names).map(k => { const mine = CONCEPTS.filter(c => c.sub === k); return '<div class="card"><span class="tag">' + k + '</span><h3>' + names[k] + '</h3><p class="mut">' + [...new Set(mine.map(c => c.chapter))].join(', ') + '</p><p class="small">' + knownIn(mine) + ' dari ' + mine.length + ' konsep dikuasai</p><a class="btn" href="#konsep-' + k + '" aria-label="Buka konsep ' + names[k] + '">Buka konsep</a></div>'; }).join('') + '</div>';
+    return;
+  }
+  const list = CONCEPTS.filter(c => (!sub || c.sub === sub) && words.every(w => [c.name, c.chapter, c.idea, c.rule, c.example, c.care, ...c.bank].join(' ').toLowerCase().includes(w)));
+  box.innerHTML = '<p class="mut" role="status">' + (list.length ? list.length + ' konsep. Pilih nama konsep untuk membukanya.' : 'Tidak ada yang cocok. Coba kata yang lebih pendek.') + '</p>'
+    + [...new Set(list.map(c => c.sub + '|' + c.chapter))].map(key => { const mine = list.filter(c => c.sub + '|' + c.chapter === key); return '<section class="section"><h2>' + mine[0].chapter + '</h2>' + (sub ? '' : '<p class="mut">' + names[mine[0].sub] + '</p>') + mine.map(c => conceptCard(c, c.id === open)).join('') + '</section>'; }).join('');
+}
+function toggleKnown(id, node) {
+  if (db.learn.known[id]) delete db.learn.known[id]; else db.learn.known[id] = Date.now();
+  save();
+  const on = !!db.learn.known[id];
+  node.textContent = on ? '✓ Dikuasai (batalkan)' : 'Tandai dikuasai'; node.setAttribute('aria-pressed', on);
+  document.getElementById('kt-' + id).textContent = on ? '✓ Dikuasai' : '';
+  document.getElementById('kuasai').textContent = knownIn(CONCEPTS);
 }
 
 /* ---------- Rumus ---------- */
