@@ -2,7 +2,7 @@
 /*
  * Penyimpanan progres di browser.
  * Kunci 'ruangNalar-v1' dan bentuk history/seen/miss/first/session versi awal dipertahankan.
- * Versi ini hanya menambah: marks, notes, settings, learn, cards, srs, serta hints/checked/id pada sesi.
+ * Versi ini hanya menambah: marks, notes, settings, learn, cards, srs, serta hints/checked/ai/id pada sesi.
  * Riwayat menunjuk soal lewat posisinya di BANK: soal baru HARUS ditambahkan di akhir bank.js.
  */
 const K = 'ruangNalar-v1', K_DAMAGED = 'ruangNalar-rusak-', K_BEFORE_IMPORT = 'ruangNalar-sebelum-impor';
@@ -29,7 +29,7 @@ function normalize(raw) {
   db.history = (Array.isArray(raw.history) ? raw.history : []).flatMap(h => {
     if (!isObj(h) || !Array.isArray(h.list) || !h.list.length || !h.list.every(validId)) { dropped++; return []; }
     const ans = map(h.ans, validAnswer), time = Number(h.time) || 0;
-    return [{ ...h, mode: String(h.mode), ans, time, date: Number.isInteger(h.date) ? h.date : Math.floor((time + 7 * 3600000) / 86400000), score: Number(h.score) || 0, answered: Object.keys(ans).length, ...(h.hints ? { hints: map(h.hints, level) } : {}) }];
+    return [{ ...h, mode: String(h.mode), ans, time, date: Number.isInteger(h.date) ? h.date : Math.floor((time + 7 * 3600000) / 86400000), score: Number(h.score) || 0, answered: Object.keys(ans).length, ...(h.hints ? { hints: map(h.hints, level) } : {}), ...(h.ai ? { ai: map(h.ai, any) } : {}) }];
   });
   db.seen = map(raw.seen, v => Number.isFinite(v));
   db.miss = map(raw.miss, any);
@@ -61,7 +61,7 @@ function normalize(raw) {
   if (s != null) {
     const ok = isObj(s) && Array.isArray(s.groups) && s.groups.length && s.groups.every(g => isObj(g) && Array.isArray(g.list) && g.list.length && g.list.every(validId))
       && s.groups[s.g] && Number.isInteger(s.pos) && s.pos >= 0 && s.pos < s.groups[s.g].list.length && (s.deadline == null || Number.isFinite(s.deadline));
-    if (ok) db.session = { ...s, mode: String(s.mode), groups: s.groups.map(g => ({ ...g, label: String(g.label), mins: Number(g.mins) || 0 })), ans: map(s.ans, validAnswer), flags: map(s.flags, any), hints: map(s.hints, level), checked: map(s.checked, any) };
+    if (ok) db.session = { ...s, mode: String(s.mode), groups: s.groups.map(g => ({ ...g, label: String(g.label), mins: Number(g.mins) || 0 })), ans: map(s.ans, validAnswer), flags: map(s.flags, any), hints: map(s.hints, level), checked: map(s.checked, any), ...(s.ai ? { ai: map(s.ai, any) } : {}) };
     else dropped++;
   }
   return { db, dropped };

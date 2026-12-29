@@ -96,8 +96,8 @@ function answerText(v, a) { return a == null ? 'Kosong' : v.tf ? tfText(a) : v.n
 const keyText = v => v.tf ? tfText(v.key) : v.opts[v.key];
 const stimulus = v => (v.passage ? '<div class="pass"' + (v.sub === 'LBE' ? ' lang="en"' : '') + '>' + esc(v.passage) + '</div>' : '') + figure(v.fig);
 const scoreOf = h => h.list.filter(id => isCorrect(BANK[id], h.ans[id])).length;
-/** Petunjuk kedua dan ketiga dihitung sebagai bantuan besar. */
-const assisted = (h, id) => (h.hints?.[id] || 0) >= 2;
+/** Petunjuk kedua dan ketiga, serta bertanya ke AI sebelum memeriksa jawaban, dihitung sebagai bantuan besar. */
+const assisted = (h, id) => (h.hints?.[id] || 0) >= 2 || !!h.ai?.[id];
 
 /** Semua percobaan per soal, dihitung dari riwayat. Soal kosong di luar simulasi tidak dihitung. */
 function attempts() {
@@ -266,7 +266,7 @@ function exam(focus) {
     + (sim || checked ? '' : button('Periksa jawaban', 'check()', '', 'id="check" ' + (filled(id, a) ? '' : 'disabled')))
     + button(s.flags[id] ? 'Ditandai ragu-ragu' : 'Ragu-ragu', 'flag()', '', 'id="flag" aria-pressed="' + !!s.flags[id] + '"')
     + markButton(id)
-    + (s.pos + 1 < g.list.length ? button('Berikutnya', 'move(1)', 'primary') : button(last ? 'Selesaikan sesi' : 'Akhiri bagian', 'advance()', 'primary')) + '</div></div>'
+    + (s.pos + 1 < g.list.length ? button('Berikutnya', 'move(1)', 'primary') : button(last ? 'Selesaikan sesi' : 'Akhiri bagian', 'advance()', 'primary')) + '</div>' + (sim ? '' : askBox(id, true)) + '</div>'
     + '<aside class="box"><h3>Navigasi soal</h3><p class="legend">' + (sim ? 'Hijau terjawab · Kuning ragu-ragu' : 'Hijau terjawab · Kuning ragu-ragu · ✓ benar · × keliru') + '</p><div class="grid">'
     + g.list.map((x, j) => {
       const seen = !sim && s.checked?.[x], ok = seen && isCorrect(BANK[x], s.ans[x]);
@@ -342,9 +342,9 @@ function finish(open) {
     db.seen[i] = (db.seen[i] || 0) + 1;
     if (!ok) { db.miss[i] = true; continue; }
     score++;
-    if (db.miss[i] && streakOf([...(log.get(i) || []), { ok, helped: (used[i] || 0) >= 2 }]) >= MASTERY) delete db.miss[i];
+    if (db.miss[i] && streakOf([...(log.get(i) || []), { ok, helped: assisted(s, i) }]) >= MASTERY) delete db.miss[i];
   }
-  db.history.push({ mode: s.mode, date: today(), time: Date.now(), list, ans: s.ans, score, answered: Object.keys(s.ans).length, ...(Object.keys(used).length ? { hints: used } : {}) });
+  db.history.push({ mode: s.mode, date: today(), time: Date.now(), list, ans: s.ans, score, answered: Object.keys(s.ans).length, ...(Object.keys(used).length ? { hints: used } : {}), ...(Object.keys(s.ai || {}).length ? { ai: s.ai } : {}) });
   db.session = null; save();
   if (open || location.hash === '#sesi') location.hash = 'hasil-' + (db.history.length - 1);
 }
@@ -366,6 +366,7 @@ function review(id, summary, lines) {
   return '<details><summary>' + summary + '</summary><p class="mut small">' + names[v.sub] + ' · ' + esc(v.concept) + ' · ' + LEVELS[levelOf(id)] + ' · ' + sourceOf(v) + '</p><p class="small">' + [conceptLink(v.sub, v.concept), lessonLink(v.sub, v.concept)].filter(Boolean).join(' · ') + '</p>'
     + stimulus(v) + '<p><b>' + esc(v.q) + '</b></p>' + (v.tf ? '<ol>' + v.tf.map(x => '<li>' + esc(x) + '</li>').join('') + '</ol>' : '') + '<p>' + lines.map(l => l + '<br>').join('') + 'Kunci: <b>' + esc(keyText(v)) + '</b></p><p>' + esc(v.why) + '</p>'
     + '<details class="data"><summary>Lihat petunjuk soal ini</summary><ol>' + hintsFor(id).steps.filter(Boolean).map(x => '<li>' + esc(x) + '</li>').join('') + '</ol></details>'
+    + askBox(id, false)
     + '<label class="note">Catatan pribadi<textarea rows="2" oninput="setNote(' + id + ',this.value)">' + esc(db.notes[id] || '') + '</textarea></label><div class="actions">' + markButton(id) + '</div></details>';
 }
 
@@ -431,7 +432,7 @@ function result(i) {
     + sessionNews(i)
     + (worst.length ? '<section class="section"><h2>Topik untuk ditinjau</h2><div class="rows">' + worst.map(([k, n]) => '<div class="row"><span>' + esc(k) + '</span><b>' + n + ' belum benar</b></div>').join('') + '</div></section>' : '')
     + '<section class="section"><h2>Pembahasan konsep</h2><label class="check"><input type="checkbox" onchange="document.getElementById(\'reviews\').classList.toggle(\'only-wrong\',this.checked)"> Hanya yang belum benar</label><div id="reviews">'
-    + h.list.map((id, j) => '<div class="' + (ok(id) ? 'was-right' : '') + '">' + review(id, (j + 1) + '. ' + esc(BANK[id].concept) + ' · ' + (ok(id) ? 'Benar' : h.ans[id] == null ? 'Kosong' : 'Keliru'), ['Jawabanmu: ' + esc(answerText(BANK[id], h.ans[id])), ...(h.hints?.[id] ? ['Petunjuk dipakai: ' + h.hints[id]] : [])]) + '</div>').join('') + '</div></section>';
+    + h.list.map((id, j) => '<div class="' + (ok(id) ? 'was-right' : '') + '">' + review(id, (j + 1) + '. ' + esc(BANK[id].concept) + ' · ' + (ok(id) ? 'Benar' : h.ans[id] == null ? 'Kosong' : 'Keliru'), ['Jawabanmu: ' + esc(answerText(BANK[id], h.ans[id])), ...(h.hints?.[id] ? ['Petunjuk dipakai: ' + h.hints[id]] : []), ...(h.ai?.[id] ? ['Dibantu AI sebelum diperiksa'] : [])]) + '</div>').join('') + '</div></section>';
 }
 
 /* ---------- Cadangan data ---------- */
